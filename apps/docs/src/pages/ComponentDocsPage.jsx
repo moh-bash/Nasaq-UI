@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getComponent, getReadyComponent, readyComponents } from '../registry/componentRegistry.js';
@@ -14,6 +15,7 @@ import { paths } from '../routes.js';
 import styles from './page.module.css';
 
 export default function ComponentDocsPage() {
+  const { t } = useTranslation();
   const { componentId } = useParams();
   const component = getComponent(componentId);
   const ready = getReadyComponent(componentId);
@@ -33,11 +35,11 @@ export default function ComponentDocsPage() {
   if (!component) {
     return (
       <div className={styles.notFound}>
-        <h1 className={styles.display}>Not in the library</h1>
-        <p className={styles.lede}>No component is registered under “{componentId}”.</p>
+        <h1 className={styles.display}>{t('notInLibrary', { ns: 'documentation' })}</h1>
+        <p className={styles.lede}>{t('registeredError', { ns: 'documentation' })} “{componentId}”.</p>
         <div className={styles.actions} style={{ justifyContent: 'center' }}>
           <Link to={paths.components} className={styles.primaryAction}>
-            Back to components
+            {t('backToComponents', { ns: 'documentation' })}
           </Link>
         </div>
       </div>
@@ -49,19 +51,18 @@ export default function ComponentDocsPage() {
       <div className={styles.page}>
         <Link to={paths.components} className={styles.back}>
           <ArrowLeft size={14} aria-hidden="true" />
-          Components
+          {t('components', { ns: 'navigation' })}
         </Link>
         <section className={styles.docsHead}>
           <div>
-            <h1 className={styles.docsTitle}>{component.name}</h1>
-            <p className={styles.docsOverview}>{component.description}</p>
+            <h1 className={styles.docsTitle}>{t(`names.${component.id}`, { ns: 'components', defaultValue: component.name })}</h1>
+            <p className={styles.docsOverview}>{t(`descriptions.${component.id}`, { ns: 'components', defaultValue: component.description })}</p>
           </div>
-          <span className={styles.soon}>On the bench</span>
+          <span className={styles.soon}>{t('onTheBench', { ns: 'documentation' })}</span>
         </section>
         <div className={styles.panel}>
           <p className={styles.cardDesc}>
-            {component.name} is planned. It will reuse the same token set, inspector and generators as
-            the rest of the library.
+            {t(`names.${component.id}`, { ns: 'components', defaultValue: component.name })} {t('plannedText', { ns: 'documentation' })}
           </p>
         </div>
       </div>
@@ -82,38 +83,38 @@ export default function ComponentDocsPage() {
   );
 
   const toc = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'preview', label: 'Preview' },
-    ...(hasVariants ? [{ id: 'variants', label: 'Variants' }] : []),
-    { id: 'props', label: 'Props' },
-    { id: 'usage', label: 'Usage' },
-    { id: 'notes', label: 'Notes' },
+    { id: 'overview', label: t('overview', { ns: 'documentation' }) },
+    { id: 'preview', label: t('preview', { ns: 'common' }) },
+    ...(hasVariants ? [{ id: 'variants', label: t('variants', { ns: 'documentation' }) }] : []),
+    { id: 'props', label: t('props', { ns: 'documentation' }) },
+    { id: 'usage', label: t('usage', { ns: 'documentation' }) },
+    { id: 'notes', label: t('notes', { ns: 'documentation' }) },
   ];
 
   return (
     <div className={styles.page}>
       <Link to="/docs/components" className={styles.back}>
         <ArrowLeft size={14} aria-hidden="true" />
-        Components
+        {t('components', { ns: 'navigation' })}
       </Link>
 
       <div className={styles.docsLayout}>
         <article>
           <section className={styles.docsHead} id="overview">
             <div>
-              <span className={styles.eyebrow}>{component.categoryLabel}</span>
-              <h1 className={styles.docsTitle}>{component.name}</h1>
-              <p className={styles.docsOverview}>{component.docs.overview}</p>
+              <span className={styles.eyebrow}>{t(`categories.${component.category}`, { ns: 'navigation', defaultValue: component.categoryLabel })}</span>
+              <h1 className={styles.docsTitle}>{t(`names.${component.id}`, { ns: 'components', defaultValue: component.name })}</h1>
+              <p className={styles.docsOverview}>{t(`docs.${component.id}.overview`, { ns: 'components', defaultValue: component.docs.overview })}</p>
             </div>
             <Link to={paths.playground(component.id)} className={styles.primaryAction}>
-              Open in playground
+              {t('openInPlayground', { ns: 'documentation' })}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
 
           <div className={styles.panel}>
             <SectionHeading id="preview" className={styles.panelTitle}>
-              Preview
+              {t('preview', { ns: 'common' })}
             </SectionHeading>
             <ComponentPreview
               component={component}
@@ -125,7 +126,7 @@ export default function ComponentDocsPage() {
           {hasVariants ? (
             <div className={styles.panel} style={{ marginTop: 28 }}>
               <SectionHeading id="variants" className={styles.panelTitle}>
-                Variants
+                {t('variants', { ns: 'documentation' })}
               </SectionHeading>
               <VariantGallery component={component} />
             </div>
@@ -134,18 +135,18 @@ export default function ComponentDocsPage() {
           <div className={styles.twoCol} style={{ marginTop: 28 }}>
             <div className={styles.panel} style={{ marginTop: 0 }}>
               <SectionHeading id="props" className={styles.panelTitle}>
-                Props
+                {t('props', { ns: 'documentation' })}
               </SectionHeading>
               <PropTable props={component.docs.props} />
             </div>
 
             <div className={styles.panel} style={{ marginTop: 0 }}>
               <SectionHeading id="notes" className={styles.panelTitle}>
-                Notes
+                {t('notes', { ns: 'documentation' })}
               </SectionHeading>
               <ul className={styles.notes}>
-                {component.docs.notes.map((note) => (
-                  <li key={note}>{note}</li>
+                {component.docs.notes.map((note, index) => (
+                  <li key={note}>{t(`docs.${component.id}.notes.${index}`, { ns: 'components', defaultValue: note })}</li>
                 ))}
               </ul>
             </div>
@@ -153,7 +154,7 @@ export default function ComponentDocsPage() {
 
           <div className={styles.panel}>
             <SectionHeading id="usage" className={styles.panelTitle}>
-              Usage
+              {t('usage', { ns: 'documentation' })}
             </SectionHeading>
             <CodeBlock code={usage} language="jsx" filename="usage.jsx" showLineNumbers />
           </div>
@@ -163,8 +164,8 @@ export default function ComponentDocsPage() {
               <Link to={paths.componentDocs(prev.id)} className={styles.pagerLink}>
                 <ArrowLeft size={14} aria-hidden="true" />
                 <span>
-                  <em>Previous</em>
-                  {prev.name}
+                  <em>{t('previous', { ns: 'common' })}</em>
+                  {t(`names.${prev.id}`, { ns: 'components', defaultValue: prev.name })}
                 </span>
               </Link>
             ) : (
@@ -173,8 +174,8 @@ export default function ComponentDocsPage() {
             {next ? (
               <Link to={paths.componentDocs(next.id)} className={styles.pagerLink} data-next>
                 <span>
-                  <em>Next</em>
-                  {next.name}
+                  <em>{t('next', { ns: 'common' })}</em>
+                  {t(`names.${next.id}`, { ns: 'components', defaultValue: next.name })}
                 </span>
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>

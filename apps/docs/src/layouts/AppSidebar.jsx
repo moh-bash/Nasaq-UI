@@ -1,18 +1,18 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Blocks,
   BookOpen,
-  ChevronRight,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  Code2,
   Download,
-  FileText,
   Palette,
   Search,
 } from 'lucide-react';
 import { NavLink, useMatch, useNavigate } from 'react-router-dom';
-import { buildSidebarSections, countPlanned, countReady } from '../navigation/docs-nav.js';
+import { buildSidebarSections } from '../navigation/docs-nav.js';
+import { getReadyComponent } from '../registry/componentRegistry.js';
 import { useShellStore } from '../stores/shellStore.js';
 import { useShell } from './useShell.js';
 import { paths, routePatterns } from '../routes.js';
@@ -23,12 +23,6 @@ const STATIC_ICONS = {
   installation: Download,
   overview: Blocks,
   theming: Palette,
-};
-
-const SECTION_ICONS = {
-  'getting-started': BookOpen,
-  components: Blocks,
-  customization: Palette,
 };
 
 function Highlight({ text, term }) {
@@ -46,38 +40,41 @@ function Highlight({ text, term }) {
 
 function filterSections(sections, term) {
   if (!term) return { sections, matches: new Set() };
-  const matches = new Set();
   const result = [];
   for (const section of sections) {
     if (section.type === 'static') {
-      const items = (section.items || []).filter((item) => item.label.toLowerCase().includes(term));
-      if (items.length > 0) result.push({ ...section, items });
+      const items = (section.items || []).filter((item) =>
+        `${item.label} ${item.id}`.toLowerCase().includes(term),
+      );
+      if (items.length) result.push({ ...section, items });
       continue;
     }
-    const items = (section.items || []).filter((item) => item.label.toLowerCase().includes(term));
     const categories = (section.categories || [])
-      .map((category) => {
-        const components = (category.components || []).filter((component) => {
-          const hit =
-            component.name.toLowerCase().includes(term) ||
-            (component.description || '').toLowerCase().includes(term);
-          if (hit && component.ready) matches.add(component.id);
-          return hit;
-        });
-        return { ...category, components };
-      })
-      .filter((category) => category.components.length > 0);
-    if (items.length > 0 || categories.length > 0) {
-      result.push({ ...section, items, categories });
+      .map((category) => ({
+        ...category,
+        components: (category.components || []).filter((component) =>
+          `${component.name} ${component.description} ${component.id}`
+            .toLowerCase()
+            .includes(term),
+        ),
+      }))
+      .filter((category) => category.components.length);
+    if ((section.items || []).length || categories.length) {
+      result.push({ ...section, categories });
     }
   }
-  return { sections: result, matches };
+  return { sections: result, matches: new Set(result.flatMap((section) =>
+    (section.categories || []).flatMap((category) =>
+      category.components.filter((component) => component.ready).map((component) => component.id),
+    ),
+  )) };
 }
 
 export default function AppSidebar() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const shell = useShell();
-  const { collapsed, toggleCollapsed, isNarrow, view, closeMobileDrawer } = shell;
+  const { collapsed, toggleCollapsed, isNarrow, closeMobileDrawer } = shell;
   const playgroundMatch = useMatch(routePatterns.playground);
   const docsMatch = useMatch(routePatterns.component);
   const activeId = playgroundMatch?.params.componentId || docsMatch?.params.componentId || null;
@@ -85,44 +82,28 @@ export default function AppSidebar() {
   const onComponentRoute = Boolean(playgroundMatch || docsMatch);
 
   const [query, setQuery] = useState('');
-  const expanded = useShellStore((state) => state.expandedComponentIds);
-  const toggleExpanded = useShellStore((state) => state.toggleExpanded);
-  const setNodeExpanded = useShellStore((state) => state.setExpanded);
-  const getLastView = useShellStore((state) => state.getLastView);
+  const [collapsedCategories, setCollapsedCategories] = useState(() => new Set());
+  const lastComponentId = useShellStore((state) => state.lastComponentId);
+  const lastViewByComponent = useShellStore((state) => state.lastViewByComponent);
   const navRef = useRef(null);
   const searchRef = useRef(null);
-  const typeahead = useRef({ buffer: '', at: 0 });
   const term = query.trim().toLowerCase();
 
-  const sections = useMemo(() => buildSidebarSections(), []);
+  const sections = useMemo(() => buildSidebarSections(t), [t]);
   const filtered = useMemo(() => filterSections(sections, term), [sections, term]);
-
-  const expandedIds = useMemo(() => {
-    const next = new Set(expanded);
-    if (activeId) next.add(activeId);
-    for (const id of filtered.matches) next.add(id);
-    return next;
-  }, [expanded, activeId, filtered.matches]);
-
-  const updateExpanded = toggleExpanded;
-
-  const collapseSection = useCallback(
-    (id) => {
-      setNodeExpanded(id, false);
-    },
-    [setNodeExpanded],
-  );
 
   const targetFor = useCallback(
     (componentId) => {
+      const component = getReadyComponent(componentId);
+      if (!component) return paths.componentDocs(componentId);
       const remembered = onComponentRoute
         ? currentView
-        : getLastView(componentId) || view || 'docs';
+        : lastViewByComponent[componentId] || 'docs';
       return remembered === 'playground'
         ? paths.playground(componentId)
         : paths.componentDocs(componentId);
     },
-    [currentView, getLastView, onComponentRoute, view],
+    [currentView, lastViewByComponent, onComponentRoute],
   );
 
   const goToComponent = useCallback(
@@ -133,87 +114,53 @@ export default function AppSidebar() {
     [closeMobileDrawer, navigate, targetFor],
   );
 
-  const onComponentClick = useCallback(
-    (componentId) => {
-      const open = expandedIds.has(componentId);
-      if (open && activeId !== componentId) collapseSection(componentId);
-      else if (!open) updateExpanded(componentId);
-      goToComponent(componentId);
+  const switchView = useCallback(
+    (view) => {
+      if (onComponentRoute && activeId) {
+        const component = getReadyComponent(activeId);
+        if (view === 'playground' && component) {
+          navigate(paths.playground(activeId));
+        } else {
+          navigate(paths.componentDocs(activeId));
+        }
+      } else {
+        if (view === 'playground') {
+          const component = getReadyComponent(lastComponentId);
+          navigate(component ? paths.playground(component.id) : paths.components);
+        } else {
+          const component = getReadyComponent(lastComponentId);
+          navigate(component ? paths.componentDocs(component.id) : paths.docs);
+        }
+      }
+      closeMobileDrawer();
     },
-    [activeId, collapseSection, expandedIds, goToComponent, updateExpanded],
+    [activeId, closeMobileDrawer, lastComponentId, navigate, onComponentRoute],
   );
 
-  /* Arrow-key navigation over the disclosure buttons and links. The elements
-     stay in the natural tab order; the handlers only add a second, faster path. */
-  const onKeyDown = useCallback(
-    (event) => {
-      const { key, target, metaKey, ctrlKey, altKey } = event;
-      if (!navRef.current || metaKey || ctrlKey || altKey) return;
-      if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const focusables = [...navRef.current.querySelectorAll('[data-nav-focusable]')];
+  const onKeyDown = useCallback((event) => {
+    if (!navRef.current || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const focusables = [...navRef.current.querySelectorAll('[data-nav-focusable]')];
+    if (!focusables.length) return;
+    event.preventDefault();
+    const index = focusables.indexOf(event.target);
+    let next;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = focusables.length - 1;
+    else if (event.key === 'ArrowDown') next = index < 0 ? 0 : (index + 1) % focusables.length;
+    else next = index <= 0 ? focusables.length - 1 : index - 1;
+    focusables[next]?.focus();
+  }, []);
 
-      if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
-        if (focusables.length === 0) return;
-        event.preventDefault();
-        const index = focusables.indexOf(target);
-        let next;
-        if (key === 'Home') next = 0;
-        else if (key === 'End') next = focusables.length - 1;
-        else if (key === 'ArrowDown') next = index < 0 ? 0 : (index + 1) % focusables.length;
-        else next = index <= 0 ? focusables.length - 1 : index - 1;
-        focusables[next]?.focus();
-        return;
-      }
-
-      if (key === 'ArrowRight') {
-        if (target.dataset.componentId && target.getAttribute('aria-expanded') === 'false') {
-          event.preventDefault();
-          updateExpanded(target.dataset.componentId);
-          return;
-        }
-        const id = target.dataset.parentId || target.dataset.componentId;
-        if (id) {
-          const child = focusables.find((el) => el.dataset.parentId === id);
-          if (child && !expandedIds.has(id)) updateExpanded(id);
-          if (child) {
-            event.preventDefault();
-            child.focus();
-          }
-        }
-        return;
-      }
-
-      if (key === 'ArrowLeft') {
-        const parentId = target.dataset.parentId;
-        if (parentId) {
-          event.preventDefault();
-          focusables.find((el) => el.dataset.componentId === parentId)?.focus();
-          return;
-        }
-        if (target.dataset.componentId && target.getAttribute('aria-expanded') === 'true') {
-          event.preventDefault();
-          collapseSection(target.dataset.componentId);
-        }
-        return;
-      }
-
-      if (key.length === 1 && /[a-z0-9]/i.test(key)) {
-        const now = Date.now();
-        if (now - typeahead.current.at > 600) typeahead.current.buffer = '';
-        typeahead.current.buffer += key.toLowerCase();
-        typeahead.current.at = now;
-        const buffer = typeahead.current.buffer;
-        const start = focusables.indexOf(target) + 1;
-        const ordered = [...focusables.slice(start), ...focusables.slice(0, start)];
-        const hit = ordered.find((el) => (el.dataset.navLabel || '').startsWith(buffer));
-        if (hit) {
-          event.preventDefault();
-          hit.focus();
-        }
-      }
-    },
-    [collapseSection, expandedIds, updateExpanded],
-  );
+  const toggleCategory = useCallback((categoryId) => {
+    setCollapsedCategories((current) => {
+      const next = new Set(current);
+      if (next.has(categoryId)) next.delete(categoryId);
+      else next.add(categoryId);
+      return next;
+    });
+  }, []);
 
   const clearSearch = useCallback(() => {
     setQuery('');
@@ -228,7 +175,6 @@ export default function AppSidebar() {
           to={item.to}
           end={item.end}
           data-nav-focusable
-          data-nav-label={item.label.toLowerCase()}
           className={({ isActive }) => (isActive ? styles.itemActive : styles.item)}
           onClick={closeMobileDrawer}
         >
@@ -241,98 +187,28 @@ export default function AppSidebar() {
     );
   };
 
-  const renderComponent = (component) => {
-    if (!component.ready) {
-      return (
-        <li key={component.id}>
-          <div className={styles.planned} aria-disabled="true">
-            <span className={styles.plannedName}>{component.name}</span>
-            <span className={styles.soonBadge}>Soon</span>
-          </div>
-        </li>
-      );
-    }
-
-    const open = expandedIds.has(component.id);
-    const isCurrent = activeId === component.id;
-    return (
-      <li key={component.id} className={styles.node}>
-        <button
-          type="button"
-          className={isCurrent ? styles.nodeButtonActive : styles.nodeButton}
-          data-nav-focusable
-          data-nav-label={`${component.name} ${currentView}`.toLowerCase()}
-          data-component-id={component.id}
-          aria-expanded={open}
-          aria-controls={`nav-children-${component.id}`}
-          title={component.description}
-          onClick={() => onComponentClick(component.id)}
-        >
-          <ChevronRight size={13} className={styles.nodeChevron} data-open={open} aria-hidden="true" />
-          <span className={styles.labelText}>
-            <Highlight text={component.name} term={term} />
-          </span>
-          {isCurrent ? <span className={styles.currentDot} aria-hidden="true" /> : null}
-        </button>
-        <div
-          className={styles.childrenWrap}
-          data-expanded={open}
-          id={`nav-children-${component.id}`}
-        >
-          <ul className={styles.children}>
-            <li>
-              <NavLink
-                to={paths.componentDocs(component.id)}
-                end
-                data-nav-focusable
-                data-nav-label={`${component.name} docs`.toLowerCase()}
-                data-parent-id={component.id}
-                className={({ isActive }) => (isActive ? styles.childActive : styles.child)}
-                onClick={closeMobileDrawer}
-              >
-                <FileText size={12} aria-hidden="true" />
-                Docs
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to={paths.playground(component.id)}
-                data-nav-focusable
-                data-nav-label={`${component.name} playground`.toLowerCase()}
-                data-parent-id={component.id}
-                className={({ isActive }) => (isActive ? styles.childActive : styles.child)}
-                onClick={closeMobileDrawer}
-              >
-                <Code2 size={12} aria-hidden="true" />
-                Playground
-              </NavLink>
-            </li>
-          </ul>
-        </div>
-      </li>
-    );
-  };
-
   const rail = collapsed && !isNarrow;
-
   if (rail) {
     return (
-      <nav
-        id="docs-sidebar"
-        className={`${styles.sidebar} ${styles.rail}`}
-        aria-label="Documentation"
-        data-collapsed="true"
-      >
+      <nav id="docs-sidebar" className={`${styles.sidebar} ${styles.rail}`} aria-label={t('documentation', { ns: 'navigation' })} data-collapsed="true">
+        <button
+          type="button"
+          className={styles.railMode}
+          onClick={() => switchView(currentView === 'playground' ? 'docs' : 'playground')}
+          aria-label={currentView === 'playground' ? t('documentation', { ns: 'navigation' }) : t('playground', { ns: 'navigation' })}
+          title={currentView === 'playground' ? t('documentation', { ns: 'navigation' }) : t('playground', { ns: 'navigation' })}
+        >
+          {currentView === 'playground' ? <Blocks size={15} /> : <BookOpen size={15} />}
+        </button>
         <ul className={styles.railList}>
           {sections.map((section) => {
-            const Icon = SECTION_ICONS[section.id] || Blocks;
-            const first = section.items?.[0] || section.categories?.[0]?.components?.[0];
-            const to = section.type === 'components' ? paths.components : first?.to;
+            const Icon = section.id === 'customization' ? Palette : section.id === 'components' ? Blocks : BookOpen;
+            const first = section.items?.[0];
             return (
               <li key={section.id}>
                 <NavLink
-                  to={to || paths.docs}
-                  end={section.id === 'getting-started'}
+                  to={section.type === 'components' ? paths.components : first?.to || paths.docs}
+                  end
                   className={({ isActive }) => (isActive ? styles.railActive : styles.railLink)}
                   aria-label={section.label}
                   title={section.label}
@@ -343,34 +219,26 @@ export default function AppSidebar() {
             );
           })}
           <li className={styles.railDivider} aria-hidden="true" />
-          {sections
-            .flatMap((section) => section.categories || [])
+          {sections.flatMap((section) => section.categories || [])
             .flatMap((category) => category.components || [])
             .filter((component) => component.ready)
             .map((component) => (
               <li key={component.id}>
-                <NavLink
-                  to={targetFor(component.id)}
-                  className={({ isActive }) => (isActive ? styles.railActive : styles.railLink)}
+                <button
+                  type="button"
+                  className={activeId === component.id ? styles.railActive : styles.railLink}
+                  onClick={() => goToComponent(component.id)}
                   aria-label={component.name}
                   title={component.name}
                 >
                   <span className={styles.railDot} aria-hidden="true" />
-                </NavLink>
+                </button>
               </li>
             ))}
         </ul>
-        <div className={styles.railFoot}>
-          <button
-            type="button"
-            className={styles.collapseBtn}
-            onClick={toggleCollapsed}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            <ChevronsRight size={16} aria-hidden="true" />
-          </button>
-        </div>
+        <button type="button" className={styles.collapseBtn} onClick={toggleCollapsed} aria-label={t('expandSidebar', { ns: 'navigation' })} title={t('expandSidebar', { ns: 'navigation' })}>
+          <ChevronsRight size={16} aria-hidden="true" />
+        </button>
       </nav>
     );
   }
@@ -380,7 +248,7 @@ export default function AppSidebar() {
       ref={navRef}
       id="docs-sidebar"
       className={styles.sidebar}
-      aria-label="Documentation"
+      aria-label={t('documentation', { ns: 'navigation' })}
       data-collapsed="false"
       onKeyDown={onKeyDown}
     >
@@ -391,22 +259,41 @@ export default function AppSidebar() {
           type="search"
           className={styles.search}
           name="component-search"
-          placeholder="Search components"
+          placeholder={t('searchComponents', { ns: 'navigation' })}
           value={query}
-          aria-label="Search components"
+          aria-label={t('searchComponents', { ns: 'navigation' })}
           data-sidebar-search
           onChange={(event) => setQuery(event.target.value)}
         />
         {query ? (
-          <button type="button" className={styles.clearSearch} aria-label="Clear search" onClick={clearSearch}>
-            ×
-          </button>
+          <button type="button" className={styles.clearSearch} aria-label={t('clearSearch', { ns: 'navigation' })} onClick={clearSearch}>×</button>
         ) : null}
+      </div>
+
+      <div className={styles.viewSwitch} role="tablist" aria-label={t('documentation', { ns: 'navigation' })}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={currentView === 'docs'}
+          className={currentView === 'docs' ? styles.viewActive : styles.viewButton}
+          onClick={() => switchView('docs')}
+        >
+          {t('documentation', { ns: 'navigation' })}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={currentView === 'playground'}
+          className={currentView === 'playground' ? styles.viewActive : styles.viewButton}
+          onClick={() => switchView('playground')}
+        >
+          {t('playground', { ns: 'navigation' })}
+        </button>
       </div>
 
       <div className={styles.body}>
         {filtered.sections.length === 0 ? (
-          <p className={styles.noResults}>No components match “{query}”.</p>
+          <p className={styles.noResults}>{t('noComponents', { ns: 'navigation' })} “{query}”.</p>
         ) : (
           filtered.sections.map((section) => (
             <section className={styles.section} key={section.id} aria-label={section.label}>
@@ -416,36 +303,69 @@ export default function AppSidebar() {
                   {section.items.map(renderStaticItem)}
                 </ul>
               ) : null}
-              {(section.categories || []).map((category) => (
-                <div className={styles.category} key={category.id}>
-                  <h3 className={styles.categoryLabel}>{category.label}</h3>
-                  <ul className={styles.list} role="list">
-                    {category.components.map(renderComponent)}
-                  </ul>
-                </div>
-              ))}
+              {(section.categories || []).map((category) => {
+                const categoryOpen = term ? true : !collapsedCategories.has(category.id);
+                return (
+                  <div className={styles.category} key={category.id}>
+                    <button
+                      type="button"
+                      className={styles.categoryToggle}
+                      aria-expanded={categoryOpen}
+                      onClick={() => toggleCategory(category.id)}
+                      data-nav-focusable
+                    >
+                      <ChevronDown size={12} className={styles.categoryChevron} data-open={categoryOpen} aria-hidden="true" />
+                      <span>{category.label}</span>
+                    </button>
+                    {categoryOpen ? (
+                      <ul className={styles.list} role="list">
+                        {category.components.map((component) => (
+                          <li key={component.id}>
+                            {component.ready ? (
+                              <button
+                                type="button"
+                                className={activeId === component.id ? styles.nodeButtonActive : styles.nodeButton}
+                                data-nav-focusable
+                                data-nav-label={component.name.toLowerCase()}
+                                onClick={() => goToComponent(component.id)}
+                                title={component.description}
+                                aria-current={activeId === component.id ? 'page' : undefined}
+                              >
+                                <span className={styles.labelText}>
+                                  <Highlight text={component.name} term={term} />
+                                </span>
+                                {activeId === component.id ? <span className={styles.currentDot} aria-hidden="true" /> : null}
+                              </button>
+                            ) : (
+                              <div className={styles.planned} aria-disabled="true">
+                                <span className={styles.plannedName}>
+                                  <Highlight text={component.name} term={term} />
+                                </span>
+                                <span className={styles.soonBadge}>{t('soon', { ns: 'common' })}</span>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                );
+              })}
             </section>
           ))
         )}
       </div>
 
-      <div className={styles.foot}>
-        <span className={styles.counts}>
-          <strong>{countReady()}</strong> ready · <strong>{countPlanned()}</strong> planned
-        </span>
-        {!isNarrow ? (
-          <button
-            type="button"
-            className={styles.collapseBtn}
-            onClick={toggleCollapsed}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-            aria-expanded="true"
-          >
+      {!isNarrow ? (
+        <div className={styles.foot}>
+          <span className={styles.counts}>
+            <strong>{sections.find((section) => section.id === 'components')?.categories?.flatMap((category) => category.components).filter((component) => component.ready).length || 0}</strong> {t('ready', { ns: 'common' })}
+          </span>
+          <button type="button" className={styles.collapseBtn} onClick={toggleCollapsed} aria-label={t('collapseSidebar', { ns: 'navigation' })} title={t('collapseSidebar', { ns: 'navigation' })} aria-expanded="true">
             <ChevronsLeft size={16} aria-hidden="true" />
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </nav>
   );
 }

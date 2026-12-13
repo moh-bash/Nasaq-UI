@@ -1,0 +1,26 @@
+{
+  "gettingStarted": "ابدأ الآن",
+  "start": "البدء",
+  "installation": "التثبيت",
+  "components": "المكوّنات",
+  "overview": "نظرة عامة",
+  "customization": "التخصيص",
+  "theming": "السمة ورموز التصميم",
+  "documentation": "التوثيق",
+  "docs": "التوثيق",
+  "playground": "مساحة التجربة",
+  "searchComponents": "البحث في المكوّنات",
+  "clearSearch": "مسح البحث",
+  "noComponents": "لا توجد مكوّنات تطابق",
+  "expandSidebar": "توسيع الشريط الجانبي",
+  "collapseSidebar": "طي الشريط الجانبي",
+  "categories": {
+    "actions": "الإجراءات",
+    "navigation": "التنقل",
+    "layout": "التخطيط",
+    "data-display": "عرض البيانات",
+    "forms": "النماذج",
+    "feedback": "التغذية الراجعة",
+    "overlays": "الطبقات العلوية"
+  }
+}

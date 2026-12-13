@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -34,6 +35,7 @@ function sameValue(a, b) {
 }
 
 function ItemsEditor({ items, onChange, itemType = 'accordion' }) {
+  const { t } = useTranslation();
   const isTabs = itemType === 'tabs';
   const update = (index, patch) => {
     onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
@@ -57,7 +59,7 @@ function ItemsEditor({ items, onChange, itemType = 'accordion' }) {
   return (
     <div className={styles.items}>
       {items.length === 0 ? (
-        <p className={styles.emptyNote}>No items yet. The preview shows the empty state until you add one.</p>
+        <p className={styles.emptyNote}>{t('noItems', { ns: 'playground' })}</p>
       ) : null}
 
       {items.map((item, index) => (
@@ -115,20 +117,22 @@ function ItemsEditor({ items, onChange, itemType = 'accordion' }) {
               hideState
               label={`Disable item ${index + 1}`}
             />
-            <span className={styles.smallLabel}>Disabled</span>
+            <span className={styles.smallLabel}>{t('disabled', { ns: 'playground' })}</span>
           </div>
         </div>
       ))}
 
       <button type="button" className={styles.addBtn} onClick={add}>
         <Plus size={13} aria-hidden="true" />
-        Add item
+        {t('addItem', { ns: 'playground' })}
       </button>
     </div>
   );
 }
 
 function CollapsibleSection({ section, config, open, onToggle, onReset, modified, controlProps, onItemsChange }) {
+  const { t } = useTranslation();
+  const sectionLabel = t(section.id, { ns: 'playground', defaultValue: section.label });
   return (
     <section className={styles.section} data-modified={modified ? 'true' : undefined}>
       <div className={styles.sectionHead}>
@@ -139,7 +143,7 @@ function CollapsibleSection({ section, config, open, onToggle, onReset, modified
           onClick={onToggle}
         >
           <ChevronRight size={14} className={styles.chevron} data-open={open} aria-hidden="true" />
-          <span className={styles.sectionTitle}>{section.label}</span>
+          <span className={styles.sectionTitle}>{sectionLabel}</span>
           {modified ? (
             <span
               className={styles.modifiedDot}
@@ -194,6 +198,7 @@ function CollapsibleSection({ section, config, open, onToggle, onReset, modified
 }
 
 export default function PropertiesPanel({ component, config, onChange, onItemsChange, onResetSection }) {
+  const { t } = useTranslation();
   const [tab, setTab] = useState('component');
   const [query, setQuery] = useState('');
   const [openSections, setOpenSections] = useState(() =>
@@ -238,10 +243,10 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
     <aside
       className={styles.panel}
       id="properties-inspector"
-      aria-label="Properties inspector"
+      aria-label={t('propertiesInspector', { ns: 'playground' })}
     >
       <div className={styles.head}>
-        <div className={styles.tabs} role="tablist" aria-label="Inspector mode">
+        <div className={styles.tabs} role="tablist" aria-label={t('inspectorMode', { ns: 'playground' })}>
           <button
             type="button"
             role="tab"
@@ -251,7 +256,7 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
             aria-controls="inspector-panel"
             onClick={() => setTab('component')}
           >
-            Component
+            {t('component', { ns: 'playground' })}
           </button>
           <button
             type="button"
@@ -262,7 +267,7 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
             aria-controls="inspector-panel"
             onClick={() => setTab('theme')}
           >
-            Theme
+            {t('theme', { ns: 'playground' })}
           </button>
         </div>
       </div>
@@ -274,12 +279,12 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
             <input
               type="search"
               value={query}
-              placeholder="Find a property…"
-              aria-label="Find a property"
+              placeholder={t('findProperty', { ns: 'playground' })}
+              aria-label={t('findPropertyLabel', { ns: 'playground' })}
               onChange={(event) => setQuery(event.target.value)}
             />
             {query ? (
-              <button type="button" aria-label="Clear property search" onClick={() => setQuery('')}>
+              <button type="button" aria-label={t('clearPropertySearch', { ns: 'playground' })} onClick={() => setQuery('')}>
                 <X size={12} aria-hidden="true" />
               </button>
             ) : null}
@@ -288,8 +293,8 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
             type="button"
             className={styles.collapseBtn}
             onClick={toggleAll}
-            aria-label={allOpen ? 'Collapse all sections' : 'Expand all sections'}
-            title={allOpen ? 'Collapse all sections' : 'Expand all sections'}
+            aria-label={allOpen ? t('collapseAll', { ns: 'playground' }) : t('expandAll', { ns: 'playground' })}
+            title={allOpen ? t('collapseAll', { ns: 'playground' }) : t('expandAll', { ns: 'playground' })}
           >
             {allOpen ? <ChevronsDownUp size={14} aria-hidden="true" /> : <ChevronsUpDown size={14} aria-hidden="true" />}
           </button>
@@ -299,7 +304,7 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
       <div className={styles.body} id="inspector-panel" role="tabpanel" aria-labelledby={`inspector-tab-${tab}`}>
         {tab === 'component' ? (
           sections.length === 0 ? (
-            <p className={styles.noResults}>No properties match “{query}”.</p>
+            <p className={styles.noResults}>{t('noProperties', { ns: 'playground' })} “{query}”.</p>
           ) : (
             sections.map((section) => (
               <CollapsibleSection

@@ -1,0 +1,26 @@
+{
+  "gettingStarted": "Getting started",
+  "start": "Start",
+  "installation": "Installation",
+  "components": "Components",
+  "overview": "Overview",
+  "customization": "Customization",
+  "theming": "Theming & tokens",
+  "documentation": "Documentation",
+  "docs": "Docs",
+  "playground": "Playground",
+  "searchComponents": "Search components",
+  "clearSearch": "Clear search",
+  "noComponents": "No components match",
+  "expandSidebar": "Expand sidebar",
+  "collapseSidebar": "Collapse sidebar",
+  "categories": {
+    "actions": "Actions",
+    "navigation": "Navigation",
+    "layout": "Layout",
+    "data-display": "Data display",
+    "forms": "Forms",
+    "feedback": "Feedback",
+    "overlays": "Overlays"
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Copy, FileCode2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHighlightedCode } from '../hooks/useHighlightedCode.js';
@@ -8,6 +9,7 @@ import styles from './CodePanel.module.css';
 /* Generated files for the current component. The panel fills its resizable
    slot; height is owned by the preview/code split, not this component. */
 export default function CodePanel({ output, jsx, css, componentSource, themeCss, files }) {
+  const { t } = useTranslation();
   const tabs = useMemo(() => {
     const fileList = output?.files || [];
     return fileList.length
@@ -75,7 +77,7 @@ export default function CodePanel({ output, jsx, css, componentSource, themeCss,
   const fileName = activeFile?.filename || activeFile?.label || files?.css || files?.jsx || 'code';
 
   return (
-    <section className={styles.panel} aria-label="Generated code">
+    <section className={styles.panel} dir="ltr" aria-label={t('jsx', { ns: 'playground' })}>
       <div className={styles.bar}>
         <div className={styles.tabs} role="tablist" aria-label="Code files">
           {tabs.map((entry) => (

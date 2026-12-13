@@ -54,6 +54,7 @@ export const initialShellData = {
   lastComponentId: null,
   lastViewByComponent: {},
   expandedComponentIds: [],
+  expandedCategoryIds: [],
   recentCommandIds: [],
   mobileDrawerOpen: false,
   mobileDrawerPath: null,
@@ -132,6 +133,31 @@ export const useShellStore = create(
             );
           },
 
+          toggleCategoryExpanded(categoryId) {
+            if (!categoryId) return;
+            const current = get().expandedCategoryIds;
+            const next = current.includes(categoryId)
+              ? current.filter((id) => id !== categoryId)
+              : [...current, categoryId];
+            set({ expandedCategoryIds: next }, false, 'shell/toggleCategoryExpanded');
+          },
+
+          setCategoryExpanded(categoryId, expanded) {
+            if (!categoryId) return;
+            const current = get().expandedCategoryIds;
+            const open = current.includes(categoryId);
+            if (open === Boolean(expanded)) return;
+            set(
+              {
+                expandedCategoryIds: expanded
+                  ? [...current, categoryId]
+                  : current.filter((id) => id !== categoryId),
+              },
+              false,
+              'shell/setCategoryExpanded',
+            );
+          },
+
           openMobileDrawer(pathname) {
             set(
               { mobileDrawerOpen: true, mobileDrawerPath: pathname || null },
@@ -189,6 +215,7 @@ export const useShellStore = create(
           lastComponentId: state.lastComponentId,
           lastViewByComponent: state.lastViewByComponent,
           expandedComponentIds: state.expandedComponentIds,
+          expandedCategoryIds: state.expandedCategoryIds,
           recentCommandIds: state.recentCommandIds,
         }),
         migrate: (persisted) => {
@@ -206,6 +233,9 @@ export const useShellStore = create(
             expandedComponentIds: Array.isArray(persisted.expandedComponentIds)
               ? persisted.expandedComponentIds
               : legacy.expandedComponentIds,
+            expandedCategoryIds: Array.isArray(persisted.expandedCategoryIds)
+              ? persisted.expandedCategoryIds
+              : [],
           };
         },
         onRehydrateStorage: () => (_state, error) => {

@@ -1,0 +1,56 @@
+{
+  "names": {
+    "accordion": "Accordion",
+    "button": "Button",
+    "tabs": "Tabs",
+    "stack": "Stack",
+    "split": "Split pane",
+    "breadcrumbs": "Breadcrumbs",
+    "table": "Table",
+    "badge": "Badge",
+    "field": "Field",
+    "switch": "Switch",
+    "toast": "Toast",
+    "dialog": "Dialog"
+  },
+  "descriptions": {
+    "accordion": "Disclosure list for FAQs, help centres and long forms.",
+    "button": "Action control with variants, sizes, icons and loading state.",
+    "tabs": "Accessible tabbed panels with keyboard navigation and three visual treatments.",
+    "stack": "Vertical rhythm primitive with gap and alignment controls.",
+    "split": "Two-pane layout with a draggable divider.",
+    "breadcrumbs": "Hierarchical trail with truncated middles.",
+    "table": "Dense data grid with sticky headers.",
+    "badge": "Status pill built on the semantic colour tokens.",
+    "field": "Label, hint, error and control in one row.",
+    "switch": "Accessible on/off control.",
+    "toast": "Transient confirmation stack.",
+    "dialog": "Focus-trapped modal surface."
+  },
+  "docs": {
+    "accordion": {
+      "overview": "A disclosure list built on native buttons and a grid-rows expansion. Every colour is inherited from a theme token or pinned with a hex override.",
+      "notes": [
+        "The live preview renders the real Accordion with the generated stylesheet injected into an isolated shadow root.",
+        "In Tailwind mode the code panel shows a self-contained component that uses static utilities and CSS variables.",
+        "Inherited colours emit var(--color-token, fallback) so exported CSS adapts to a host theme."
+      ]
+    },
+    "button": {
+      "overview": "A button that covers the common action set: five variants, three sizes, optional leading and trailing icons, and a loading state.",
+      "notes": [
+        "A size bundle sets padding, font size and height together.",
+        "The Tailwind export is self-contained and uses static utility classes plus CSS variables.",
+        "Icons come from a shared geometry table, keeping preview and exports consistent."
+      ]
+    },
+    "tabs": {
+      "overview": "A compact tab system built from native buttons and the WAI-ARIA tab pattern, with roving keyboard focus and CSS or Tailwind exports.",
+      "notes": [
+        "Use Arrow Left and Arrow Right to move between tabs, or Home and End to jump to the first or last enabled tab.",
+        "The preview and generated output share the same tab data, active state, and semantic roles.",
+        "Choose underline, pill, or boxed styling without changing the component API."
+      ]
+    }
+  }
+}

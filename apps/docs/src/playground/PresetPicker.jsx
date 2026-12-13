@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, RotateCcw } from 'lucide-react';
 import styles from './PresetPicker.module.css';
 
 export default function PresetPicker({ presets, activeId, modified, onSelect, onRestore }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const active = presets.find((preset) => preset.id === activeId);
@@ -33,8 +35,8 @@ export default function PresetPicker({ presets, activeId, modified, onSelect, on
         onClick={() => setOpen((state) => !state)}
       >
         <span className={styles.triggerText}>
-          <span className={styles.triggerLabel}>{active ? active.name : 'Custom'}</span>
-          {modified ? <span className={styles.modified}>edited</span> : null}
+          <span className={styles.triggerLabel}>{active ? active.name : t('custom', { ns: 'playground' })}</span>
+          {modified ? <span className={styles.modified}>{t('edited', { ns: 'playground' })}</span> : null}
         </span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
@@ -47,12 +49,12 @@ export default function PresetPicker({ presets, activeId, modified, onSelect, on
           title="Reapply every value from this preset"
         >
           <RotateCcw size={12} aria-hidden="true" />
-          Restore
+          {t('restore', { ns: 'playground' })}
         </button>
       ) : null}
 
       {open ? (
-        <ul className={styles.menu} role="listbox" aria-label="Presets">
+        <ul className={styles.menu} role="listbox" aria-label={t('presets', { ns: 'playground' })}>
           {presets.map((preset) => (
             <li key={preset.id}>
               <button

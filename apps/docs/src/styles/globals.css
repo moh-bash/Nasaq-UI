@@ -13,6 +13,37 @@ body,
 
 :root {
   color-scheme: light;
+  --font-sans-ar: 'Cairo Variable', 'Cairo', sans-serif;
+  --font-sans-en: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-ui: var(--font-sans-en);
+}
+
+html[lang='ar'] {
+  --font-ui: var(--font-sans-ar);
+}
+
+html[lang='ar'] body {
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] h4,
+html[lang='ar'] p {
+  text-wrap: pretty;
+}
+
+pre,
+code,
+.prism-code,
+[data-code],
+code * {
+  direction: ltr;
+  text-align: start;
+  font-family: var(--font-mono);
 }
 
 [data-theme-mode='dark'] {

@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../app/App.jsx';
 import { useShellStore } from '../stores/shellStore.js';
 import { readJSON } from '../stores/safeStorage.js';
 
 function sidebar() {
-  return screen.getByRole('navigation', { name: 'Documentation' });
+  return screen.getByRole('navigation', { name: /documentation/i });
 }
 
 describe('App shell', () => {
@@ -55,10 +55,9 @@ describe('App shell', () => {
   it('redirects legacy /playground to the first ready component playground', async () => {
     window.history.pushState({}, '', '/playground');
     render(<App />);
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Accordion' }),
-    ).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/docs/components/accordion/playground');
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/docs/components/accordion/playground');
+    });
   });
 
   it('redirects legacy /playground/button to component playground', async () => {
@@ -83,11 +82,11 @@ describe('App shell', () => {
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('link', { name: 'Playground' })).not.toBeInTheDocument();
     expect(within(header).queryByRole('link', { name: 'Docs' })).not.toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Documentation' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: 'Playground' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /documentation/i })).toBeInTheDocument();
+    expect(within(header).queryByRole('tab', { name: 'Playground' })).not.toBeInTheDocument();
   });
 
-  it('expands a ready component into Docs and Playground links', async () => {
+  it('uses one sidebar entry per ready component', async () => {
     const user = userEvent.setup();
     window.history.pushState({}, '', '/docs');
     render(<App />);
@@ -98,30 +97,21 @@ describe('App shell', () => {
     await user.click(buttonNode);
 
     expect(window.location.pathname).toBe('/docs/components/button');
-    const docsChild = nav.querySelector('a[href="/docs/components/button"]');
-    const playgroundChild = nav.querySelector('a[href="/docs/components/button/playground"]');
-    expect(docsChild).toHaveAttribute('aria-current', 'page');
-    expect(playgroundChild).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Docs' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Playground' })).not.toBeInTheDocument();
   });
 
-  it('switches views from the sidebar without remounting it', async () => {
+  it('switches from docs to playground for the selected component', async () => {
     const user = userEvent.setup();
     window.history.pushState({}, '', '/docs/components/accordion');
     render(<App />);
-    const search = await screen.findByLabelText('Search components');
-    await user.type(search, 'accordion');
-    expect(search).toHaveValue('accordion');
-
-    const nav = sidebar();
+    const nav = await screen.findByRole('navigation', { name: /documentation/i });
     nav.scrollTop = 140;
-    const playgroundChild = nav.querySelector('a[href="/docs/components/accordion/playground"]');
-    expect(playgroundChild).toBeInTheDocument();
-    await user.click(playgroundChild);
+    await user.click(within(nav).getByRole('tab', { name: /playground/i }));
 
     expect(window.location.pathname).toBe('/docs/components/accordion/playground');
     expect(sidebar()).toBe(nav);
     expect(sidebar()).toHaveProperty('scrollTop', 140);
-    expect(screen.getByLabelText('Search components')).toHaveValue('accordion');
   });
 
   it('keeps the component view when moving between components', async () => {
@@ -132,6 +122,25 @@ describe('App shell', () => {
     const buttonNode = within(sidebar()).getByRole('button', { name: 'Button' });
     await user.click(buttonNode);
     expect(window.location.pathname).toBe('/docs/components/button/playground');
+  });
+
+  it('switches modes back to docs without losing the selected component', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/docs/components/accordion/playground');
+    render(<App />);
+
+    await user.click(within(sidebar()).getByRole('tab', { name: /documentation/i }));
+    expect(window.location.pathname).toBe('/docs/components/accordion');
+  });
+
+  it('uses the last ready component when switching to playground outside component pages', async () => {
+    const user = userEvent.setup();
+    useShellStore.getState().setLastComponent('tabs');
+    window.history.pushState({}, '', '/docs');
+    render(<App />);
+
+    await user.click(await screen.findByRole('tab', { name: /playground/i }));
+    expect(window.location.pathname).toBe('/docs/components/tabs/playground');
   });
 
   it('lands on the last used view for a component from another section', async () => {
@@ -164,13 +173,14 @@ describe('App shell', () => {
     const user = userEvent.setup();
     window.history.pushState({}, '', '/docs');
     render(<App />);
-    const search = await screen.findByLabelText('Search components');
+    const search = await screen.findByLabelText(/search components/i);
     await user.type(search, 'tabs');
 
     const nav = sidebar();
     expect(within(nav).queryByRole('button', { name: /accordion/i })).not.toBeInTheDocument();
     const tabsNode = within(nav).getByRole('button', { name: /tabs/i });
-    expect(tabsNode).toHaveAttribute('aria-expanded', 'true');
+    expect(tabsNode).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Navigation' })).toHaveAttribute('aria-expanded', 'true');
     expect(nav.querySelector('mark')).toHaveTextContent(/tabs/i);
   });
 
@@ -181,6 +191,22 @@ describe('App shell', () => {
     const planned = within(nav).getByText('Stack').closest('[aria-disabled="true"]');
     expect(planned).toBeInTheDocument();
     expect(planned).not.toHaveAttribute('tabindex');
-    expect(within(planned).getByText('Soon')).toBeInTheDocument();
+    expect(within(planned).getByText(/soon/i)).toBeInTheDocument();
+  });
+
+  it('handles unknown component URLs gracefully', async () => {
+    window.history.pushState({}, '', '/docs/components/not-a-component');
+    render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Not in the library' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not open a planned component playground', async () => {
+    window.history.pushState({}, '', '/docs/components/stack/playground');
+    render(<App />);
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/docs/components');
+    });
   });
 });

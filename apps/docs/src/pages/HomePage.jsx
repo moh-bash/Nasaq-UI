@@ -1,49 +1,39 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, Blocks, Code2, Palette } from 'lucide-react';
 import coverUrl from '../assets/cover.png';
 import { readyComponents } from '../registry/componentRegistry.js';
 import { paths } from '../routes.js';
 import styles from './page.module.css';
 
-const STEPS = [
-  {
-    icon: Palette,
-    title: 'Theme-first design',
-    body: 'Shape the UI system once, then watch the components update instantly across the whole product.',
-  },
-  {
-    icon: Blocks,
-    title: 'Accessible building blocks',
-    body: 'Get production-ready controls with real behaviour, sensible defaults, and reliable tokens.',
-  },
-  {
-    icon: Code2,
-    title: 'Export polished code',
-    body: 'Copy the JSX, semantic CSS, or Tailwind snippet without losing the design language.',
-  },
-];
-
 export default function HomePage() {
+  const { t } = useTranslation();
+  const steps = [
+    { icon: Palette, title: t('themeFirst', { ns: 'documentation' }), body: t('themeFirstBody', { ns: 'documentation' }) },
+    { icon: Blocks, title: t('accessibleBlocks', { ns: 'documentation' }), body: t('accessibleBlocksBody', { ns: 'documentation' }) },
+    { icon: Code2, title: t('exportCode', { ns: 'documentation' }), body: t('exportCodeBody', { ns: 'documentation' }) },
+  ];
+  const componentName = (component) => t(`names.${component.id}`, { ns: 'components', defaultValue: component.name });
+  const componentDescription = (component) => t(`descriptions.${component.id}`, { ns: 'components', defaultValue: component.description });
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.kickerRow}>
             <span className={styles.eyebrow}>Nasaq UI</span>
-            <span className={styles.pill}>A considered React component system</span>
+            <span className={styles.pill}>{t('heroKicker', { ns: 'documentation' })}</span>
           </div>
-          <h1 className={styles.display}>Craft elegant React interfaces with a system that feels premium.</h1>
+          <h1 className={styles.display}>{t('heroTitle', { ns: 'documentation' })}</h1>
           <p className={styles.lede}>
-            Nasaq UI brings together a refined design language, accessible component building blocks,
-            and a live playground for shipping polished product experiences without the design drift.
+            {t('heroBody', { ns: 'documentation' })}
           </p>
           <div className={styles.actions}>
             <Link to={paths.docs} className={styles.primaryAction}>
-              Get started
+              {t('getStarted', { ns: 'documentation' })}
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link to={paths.playground('accordion')} className={styles.secondaryAction}>
-              Open the playground
+              {t('openPlayground', { ns: 'documentation' })}
             </Link>
           </div>
         </div>
@@ -61,17 +51,17 @@ export default function HomePage() {
 
       <section className={styles.sectionBlock}>
         <h2 className={styles.sectionTitle}>
-          In the kit
-          <span className={styles.sectionNote}>{readyComponents.length} ready</span>
+          {t('inTheKit', { ns: 'documentation' })}
+          <span className={styles.sectionNote}>{readyComponents.length} {t('ready', { ns: 'common' })}</span>
         </h2>
         <div className={styles.grid}>
           {readyComponents.map((component) => (
             <Link key={component.id} to={paths.componentDocs(component.id)} className={styles.card}>
               <div className={styles.cardHead}>
-                <span className={styles.cardName}>{component.name}</span>
-                <span className={styles.cardCategory}>{component.categoryLabel}</span>
+                <span className={styles.cardName}>{componentName(component)}</span>
+                <span className={styles.cardCategory}>{t(`categories.${component.category}`, { ns: 'navigation', defaultValue: component.categoryLabel })}</span>
               </div>
-              <p className={styles.cardDesc}>{component.description}</p>
+              <p className={styles.cardDesc}>{componentDescription(component)}</p>
               <div className={styles.tags}>
                 {component.tags.slice(0, 3).map((tag) => (
                   <span key={tag} className={styles.tag}>
@@ -85,9 +75,9 @@ export default function HomePage() {
       </section>
 
       <section className={styles.sectionBlock}>
-        <h2 className={styles.sectionTitle}>How it works</h2>
+        <h2 className={styles.sectionTitle}>{t('howItWorks', { ns: 'documentation' })}</h2>
         <div className={styles.grid}>
-          {STEPS.map((step) => {
+          {steps.map((step) => {
             const Icon = step.icon;
             return (
               <div key={step.title} className={styles.cardFeature}>

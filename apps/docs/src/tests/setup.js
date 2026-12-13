@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import '../i18n/index.js';
 import { afterEach, beforeEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { resetStoresForTests } from './resetStores.js';

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Command } from 'cmdk';
 import {
@@ -25,6 +26,7 @@ import styles from './CommandPalette.module.css';
 const GITHUB_URL = 'https://github.com/moh-bash/Nasaq-UI';
 
 export default function CommandPalette() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const open = useShellStore((state) => state.commandOpen);
   const setOpen = useShellStore((state) => state.setCommandOpen);
@@ -38,22 +40,25 @@ export default function CommandPalette() {
     const list = [];
 
     for (const component of allComponents) {
+      const componentName = t(`names.${component.id}`, { ns: 'components', defaultValue: component.name });
       const id = `component:${component.id}:docs`;
       list.push({
         id,
-        group: 'Components',
-        label: `${component.name} docs`,
-        hint: component.status === 'ready' ? 'Documentation' : 'Planned',
+        group: t('components', { ns: 'navigation' }),
+        label: `${componentName} ${t('docs', { ns: 'navigation' })}`,
+        hint: component.status === 'ready' ? t('documentation', { ns: 'navigation' }) : t('planned', { ns: 'common' }),
         icon: Boxes,
-        keywords: `${component.name} ${component.id} ${component.category}`,
+        keywords: `${componentName} ${component.name} ${component.id} ${component.category} ${t(`descriptions.${component.id}`, { ns: 'components', defaultValue: component.description || '' })}`,
         run: () => navigate(paths.componentDocs(component.id)),
       });
       if (component.status === 'ready') {
         list.push({
           id: `component:${component.id}:playground`,
-          group: 'Components',
-          label: `${component.name} playground`,
-          hint: 'Live studio',
+          group: t('components', { ns: 'navigation' }),
+          label: i18n.resolvedLanguage === 'en'
+            ? `${componentName} playground`
+            : `${componentName} ${t('playground', { ns: 'navigation' })}`,
+          hint: t('playground', { ns: 'navigation' }),
           icon: Wrench,
           keywords: `${component.name} ${component.id} playground studio`,
           run: () => navigate(paths.playground(component.id)),
@@ -62,15 +67,15 @@ export default function CommandPalette() {
     }
 
     const pages = [
-      { label: 'Docs start', to: paths.docs, icon: BookOpen },
-      { label: 'Installation', to: paths.installation, icon: Code2 },
-      { label: 'Theming', to: paths.theming, icon: Palette },
-      { label: 'All components', to: paths.components, icon: Boxes },
+      { label: t('documentation', { ns: 'navigation' }), to: paths.docs, icon: BookOpen },
+      { label: t('installation', { ns: 'navigation' }), to: paths.installation, icon: Code2 },
+      { label: t('theming', { ns: 'navigation' }), to: paths.theming, icon: Palette },
+      { label: t('components', { ns: 'navigation' }), to: paths.components, icon: Boxes },
     ];
     for (const page of pages) {
       list.push({
         id: `page:${page.to}`,
-        group: 'Pages',
+        group: t('documentation', { ns: 'navigation' }),
         label: page.label,
         hint: page.to,
         icon: page.icon,
@@ -82,8 +87,8 @@ export default function CommandPalette() {
     list.push(
       {
         id: 'action:theme-light',
-        group: 'Actions',
-        label: 'Use light theme',
+        group: t('actions', { ns: 'common' }),
+        label: t('lightMode', { ns: 'common' }),
         hint: 'Theme',
         icon: Sun,
         keywords: 'theme light mode appearance',
@@ -91,8 +96,8 @@ export default function CommandPalette() {
       },
       {
         id: 'action:theme-dark',
-        group: 'Actions',
-        label: 'Use dark theme',
+        group: t('actions', { ns: 'common' }),
+        label: t('darkMode', { ns: 'common' }),
         hint: 'Theme',
         icon: Moon,
         keywords: 'theme dark mode appearance',
@@ -100,7 +105,7 @@ export default function CommandPalette() {
       },
       {
         id: 'action:theme-system',
-        group: 'Actions',
+        group: t('actions', { ns: 'common' }),
         label: 'Follow system theme',
         hint: 'Theme',
         icon: Monitor,
@@ -109,7 +114,7 @@ export default function CommandPalette() {
       },
       {
         id: 'action:copy',
-        group: 'Actions',
+        group: t('actions', { ns: 'common' }),
         label: 'Copy current generated code',
         hint: '⌘/Ctrl Shift C',
         icon: Copy,
@@ -118,8 +123,8 @@ export default function CommandPalette() {
       },
       {
         id: 'action:search',
-        group: 'Actions',
-        label: 'Search components',
+        group: t('actions', { ns: 'common' }),
+        label: t('searchComponents', { ns: 'navigation' }),
         hint: '/',
         icon: Search,
         keywords: 'search sidebar find navigate',
@@ -127,7 +132,7 @@ export default function CommandPalette() {
       },
       {
         id: 'action:sidebar',
-        group: 'Actions',
+        group: t('actions', { ns: 'common' }),
         label: 'Toggle component sidebar',
         hint: '[',
         icon: Boxes,
@@ -136,7 +141,7 @@ export default function CommandPalette() {
       },
       {
         id: 'action:shortcuts',
-        group: 'Actions',
+        group: t('actions', { ns: 'common' }),
         label: 'Keyboard shortcuts',
         hint: '?',
         icon: Keyboard,
@@ -145,7 +150,7 @@ export default function CommandPalette() {
       },
       {
         id: 'action:github',
-        group: 'Actions',
+        group: t('actions', { ns: 'common' }),
         label: 'Open GitHub repository',
         hint: 'External',
         icon: ExternalLink,
@@ -155,7 +160,7 @@ export default function CommandPalette() {
     );
 
     return list;
-  }, [focusSidebarSearch, navigate, setHelpOpen, setMode, toggleCollapsed]);
+  }, [focusSidebarSearch, i18n.resolvedLanguage, navigate, setHelpOpen, setMode, t, toggleCollapsed]);
 
   const commandMap = useMemo(() => new Map(commands.map((entry) => [entry.id, entry])), [commands]);
   const recent = recentIds.map((id) => commandMap.get(id)).filter(Boolean);
@@ -196,17 +201,17 @@ export default function CommandPalette() {
     >
       <div className={styles.inputRow}>
         <Search size={15} aria-hidden="true" />
-        <Command.Input placeholder="Search components, pages, and actions…" autoFocus />
+        <Command.Input placeholder={`${t('searchComponents', { ns: 'navigation' })}…`} autoFocus />
         <kbd>Esc</kbd>
       </div>
       <Command.List className={styles.list}>
-        <Command.Empty className={styles.empty}>No matches. Try “button” or “theme”.</Command.Empty>
+        <Command.Empty className={styles.empty}>{t('noComponents', { ns: 'navigation' })}.</Command.Empty>
         {recent.length ? (
-          <Command.Group heading="Recent" className={styles.group}>
+          <Command.Group heading={t('recent', { ns: 'common' })} className={styles.group}>
             {recent.map(renderItem)}
           </Command.Group>
         ) : null}
-        {['Components', 'Pages', 'Actions'].map((group) => {
+        {[t('components', { ns: 'navigation' }), t('documentation', { ns: 'navigation' }), t('actions', { ns: 'common' })].map((group) => {
           const items = normal.filter((entry) => entry.group === group);
           if (!items.length) return null;
           return (

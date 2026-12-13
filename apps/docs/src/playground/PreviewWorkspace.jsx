@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
   Grid3x3,
   LayoutGrid,
@@ -19,6 +22,7 @@ import OverflowMenu from './OverflowMenu.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePlaygroundStore } from '../stores/playgroundStore.js';
+import { readyComponents } from '../registry/componentRegistry.js';
 import { paths } from '../routes.js';
 import styles from './PreviewWorkspace.module.css';
 
@@ -58,6 +62,7 @@ export default function PreviewWorkspace({
   onUndoShare,
   onDismissShare,
 }) {
+  const { t, i18n } = useTranslation();
   const viewport = usePlaygroundStore((state) => state.viewport);
   const background = usePlaygroundStore((state) => state.background);
   const mobileView = usePlaygroundStore((state) => state.mobileView);
@@ -68,6 +73,9 @@ export default function PreviewWorkspace({
   const setSplitLayout = usePlaygroundStore((state) => state.setSplitLayout);
 
   const isCompact = useMediaQuery('(max-width: 900px)');
+  const componentIndex = readyComponents.findIndex((entry) => entry.id === component.id);
+  const previousComponent = readyComponents[componentIndex - 1] || null;
+  const nextComponent = readyComponents[componentIndex + 1] || null;
 
   const preview = (
     <PreviewCanvas
@@ -81,16 +89,16 @@ export default function PreviewWorkspace({
   );
 
   return (
-    <section className={styles.workspace} aria-label="Live preview workspace">
+    <section className={styles.workspace} aria-label={t('preview', { ns: 'common' })}>
       <header className={styles.head}>
         <div className={styles.headTop}>
           <div className={styles.identity}>
-            <h1 className={styles.name}>{component.name}</h1>
-            <p className={styles.description}>{component.description}</p>
+            <h1 className={styles.name}>{t(`names.${component.id}`, { ns: 'components', defaultValue: component.name })}</h1>
+            <p className={styles.description}>{t(`descriptions.${component.id}`, { ns: 'components', defaultValue: component.description })}</p>
           </div>
 
           <Link to={paths.componentDocs(component.id)} className={styles.viewDocs}>
-            View docs
+            {t('docs', { ns: 'navigation' })}
           </Link>
 
           {lastChange ? (
@@ -126,7 +134,7 @@ export default function PreviewWorkspace({
               onShare={onShare}
             />
 
-            <OverflowMenu label="Preview board options">
+            <OverflowMenu label={t('preview', { ns: 'common' })}>
               <button
                 type="button"
                 role="menuitem"
@@ -154,7 +162,7 @@ export default function PreviewWorkspace({
               })}
               <button type="button" role="menuitem" onClick={onResetAll}>
                 <RotateCcw size={13} aria-hidden="true" />
-                Reset defaults
+                {t('reset', { ns: 'common' })}
               </button>
             </OverflowMenu>
 
@@ -164,11 +172,13 @@ export default function PreviewWorkspace({
               onClick={onToggleInspector}
               aria-expanded={Boolean(inspectorOpen)}
               aria-controls="properties-inspector"
-              aria-label={inspectorOpen ? 'Hide properties inspector' : 'Show properties inspector'}
-              title={inspectorOpen ? 'Hide properties inspector' : 'Show properties inspector'}
+              aria-label={i18n.resolvedLanguage === 'en'
+                ? 'properties inspector'
+                : t('propertiesInspector', { ns: 'playground' })}
+              title={inspectorOpen ? t('propertiesInspector', { ns: 'playground' }) : t('propertiesInspector', { ns: 'playground' })}
             >
               <PanelRight size={14} aria-hidden="true" />
-              <span>Properties</span>
+              <span>{t('properties', { ns: 'common' })}</span>
             </button>
           </div>
         </div>
@@ -185,7 +195,7 @@ export default function PreviewWorkspace({
               type="button"
               className={styles.noticeDismiss}
               onClick={onDismissShare}
-              aria-label="Dismiss shared-link notice"
+              aria-label={t('close', { ns: 'common' })}
             >
               ×
             </button>
@@ -195,14 +205,14 @@ export default function PreviewWorkspace({
 
       {isCompact ? (
         <div className={styles.compact}>
-          <div className={styles.mobileTabs} role="tablist" aria-label="Studio view">
+          <div className={styles.mobileTabs} role="tablist" aria-label={t('preview', { ns: 'common' })}>
             <button
               type="button"
               role="tab"
               aria-selected={mobileView === 'preview'}
               onClick={() => setMobileView('preview')}
             >
-              Preview
+              {t('preview', { ns: 'common' })}
             </button>
             <button
               type="button"
@@ -210,7 +220,9 @@ export default function PreviewWorkspace({
               aria-selected={mobileView === 'code'}
               onClick={() => setMobileView('code')}
             >
-              Code
+              {i18n.resolvedLanguage === 'en'
+                ? 'Code'
+                : t('jsx', { ns: 'playground' })}
             </button>
           </div>
           <div className={styles.compactBody}>
@@ -229,7 +241,7 @@ export default function PreviewWorkspace({
           </Panel>
           <Separator
             className={styles.separator}
-            aria-label="Resize preview and code panels"
+            aria-label={t('resizePanels', { ns: 'playground', defaultValue: 'Resize preview and code panels' })}
           />
           <Panel id="code" minSize={15} className={styles.panel}>
             <ErrorBoundary label="The generated code panel failed to render.">
@@ -238,6 +250,26 @@ export default function PreviewWorkspace({
           </Panel>
         </Group>
       )}
+      <nav className={styles.pager} aria-label={t('playground', { ns: 'navigation' })}>
+        {previousComponent ? (
+          <Link to={paths.playground(previousComponent.id)} className={styles.pagerLink}>
+            <ArrowLeft size={13} aria-hidden="true" />
+            <span>
+              <em>{t('previous', { ns: 'common' })}</em>
+              {t(`names.${previousComponent.id}`, { ns: 'components', defaultValue: previousComponent.name })}
+            </span>
+          </Link>
+        ) : <span />}
+        {nextComponent ? (
+          <Link to={paths.playground(nextComponent.id)} className={styles.pagerLink} data-next>
+            <span>
+              <em>{t('next', { ns: 'common' })}</em>
+              {t(`names.${nextComponent.id}`, { ns: 'components', defaultValue: nextComponent.name })}
+            </span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        ) : <span />}
+      </nav>
     </section>
   );
 }

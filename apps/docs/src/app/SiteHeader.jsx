@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Menu, MoonStar, Search, SunMedium } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme.js';
 import Logo from '../playground/Logo.jsx';
@@ -20,11 +21,13 @@ function GitHubMark({ size = 16 }) {
 }
 
 export default function SiteHeader() {
+  const { t, i18n } = useTranslation();
   const { resolvedMode, setMode } = useTheme();
   const shell = useShell();
   const { inDocs, isNarrow, mobileOpen } = shell;
   const setCommandOpen = useShellStore((state) => state.setCommandOpen);
   const isDark = resolvedMode === 'dark';
+  const setLanguage = (language) => i18n.changeLanguage(language);
 
   return (
     <header className={styles.header}>
@@ -33,10 +36,10 @@ export default function SiteHeader() {
           type="button"
           id="shell-mobile-trigger"
           className={styles.iconButton}
-          aria-label="Open documentation menu"
+          aria-label={t('openMenu', { ns: 'common' })}
           aria-expanded={mobileOpen}
           aria-controls="docs-sidebar"
-          title="Open documentation menu"
+          title={t('openMenu', { ns: 'common' })}
           onClick={shell.openMobileDrawer}
         >
           <Menu size={18} aria-hidden="true" />
@@ -47,7 +50,7 @@ export default function SiteHeader() {
         <Logo size={32} className={styles.brandMark} />
         <span className={styles.wordmark}>
           <span className={styles.name}>Nasaq UI</span>
-          <span className={styles.tagline}>Developer tooling for refined interfaces</span>
+          <span className={styles.tagline}>{t('tagline', { ns: 'common' })}</span>
         </span>
       </Link>
 
@@ -58,19 +61,38 @@ export default function SiteHeader() {
             className={styles.searchTrigger}
             onClick={() => setCommandOpen(true)}
             aria-keyshortcuts="Control+K Meta+K"
-            title="Search components and actions"
+            title={t('searchActions', { ns: 'common' })}
           >
             <Search size={14} aria-hidden="true" />
-            <span className={styles.searchLabel}>Search…</span>
+            <span className={styles.searchLabel}>{t('searchPlaceholder', { ns: 'common' })}</span>
             <kbd className={styles.kbd}>⌘K</kbd>
           </button>
         ) : null}
 
+        <div className={styles.languageSwitcher} role="group" aria-label={t('language', { ns: 'common' })}>
+          {['en', 'ar'].map((language) => (
+            <button
+              key={language}
+              type="button"
+              className={styles.languageButton}
+              aria-pressed={i18n.resolvedLanguage === language}
+              aria-label={
+                language === 'en'
+                  ? `EN ${t('english', { ns: 'common' })}`
+                  : `AR ${t('arabic', { ns: 'common' })}`
+              }
+              onClick={() => setLanguage(language)}
+            >
+              {language.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
         <button
           type="button"
           className={styles.iconButton}
-          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-label={isDark ? t('lightMode', { ns: 'common' }) : t('darkMode', { ns: 'common' })}
+          title={isDark ? t('lightMode', { ns: 'common' }) : t('darkMode', { ns: 'common' })}
           onClick={() => setMode(isDark ? 'light' : 'dark')}
         >
           {isDark ? <SunMedium size={16} aria-hidden="true" /> : <MoonStar size={16} aria-hidden="true" />}
@@ -81,8 +103,8 @@ export default function SiteHeader() {
           target="_blank"
           rel="noreferrer"
           className={styles.iconButton}
-          aria-label="Nasaq UI source on GitHub"
-          title="Nasaq UI on GitHub"
+          aria-label={t('github', { ns: 'common' })}
+          title="GitHub"
         >
           <GitHubMark size={16} />
         </a>

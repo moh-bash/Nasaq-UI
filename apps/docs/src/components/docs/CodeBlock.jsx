@@ -1,4 +1,5 @@
 import { Check, Copy } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useHighlightedCode } from '../../hooks/useHighlightedCode.js';
 import { useClipboard } from '../../hooks/useClipboard.js';
 import styles from './CodeBlock.module.css';
@@ -13,23 +14,24 @@ export default function CodeBlock({
   filename = '',
   showLineNumbers = false,
 }) {
+  const { t } = useTranslation();
   const safeCode = typeof code === 'string' ? code : '';
   const html = useHighlightedCode(safeCode, language);
   const { copy, status } = useClipboard();
   const lines = lineCount(safeCode);
 
   return (
-    <figure className={styles.block}>
+    <figure className={styles.block} dir="ltr">
       <figcaption className={styles.bar}>
         <span className={styles.filename}>{filename || language}</span>
         <button
           type="button"
           className={styles.copy}
           onClick={() => copy(safeCode)}
-          aria-label={`Copy ${filename || language} code to the clipboard`}
+          aria-label={`${t('copy', { ns: 'common' })} ${filename || language}`}
         >
           {status === 'copied' ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-          {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : 'Copy'}
+          {status === 'copied' ? t('copied', { ns: 'common' }) : status === 'failed' ? 'Copy failed' : t('copy', { ns: 'common' })}
         </button>
       </figcaption>
       <pre className={styles.pre} tabIndex={0} aria-label={`${filename || language} code`}>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BrowserRouter,
   Navigate,
@@ -26,6 +27,7 @@ import { useShellStore } from '../stores/shellStore.js';
 import { getComponent, getReadyComponent, readyComponents } from '../registry/componentRegistry.js';
 import { paths, routePatterns } from '../routes.js';
 import styles from './App.module.css';
+import '../i18n/index.js';
 
 /* The playground pulls in the split-view and generator code, so it is the one
    route worth splitting out of the initial docs bundle. */
@@ -34,23 +36,25 @@ const CommandPalette = lazy(() => import('../components/CommandPalette.jsx'));
 
 function RouteTitle() {
   const { pathname } = useLocation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
 
   useEffect(() => {
     const segment = pathname.split('/').filter(Boolean);
     let page = '';
-    if (pathname === '/') page = 'Component library';
+    if (pathname === '/') page = t('componentLibrary', { ns: 'documentation' });
     else if (segment[0] === 'docs') {
       if (segment[1] === 'components' && segment[2]) {
         const component = getComponent(segment[2]);
-        page = component ? component.name : 'Components';
-        if (segment[3] === 'playground') page += ' playground';
-      } else if (segment[1] === 'components') page = 'Components';
-      else if (segment[1] === 'installation') page = 'Installation';
-      else if (segment[1] === 'theming') page = 'Theming';
-      else page = 'Documentation';
+        page = component ? t(`names.${component.id}`, { ns: 'components', defaultValue: component.name }) : t('components', { ns: 'navigation' });
+        if (segment[3] === 'playground') page += ` · ${t('playground', { ns: 'navigation' })}`;
+      } else if (segment[1] === 'components') page = t('components', { ns: 'navigation' });
+      else if (segment[1] === 'installation') page = t('installation', { ns: 'navigation' });
+      else if (segment[1] === 'theming') page = t('theming', { ns: 'navigation' });
+      else page = t('documentation', { ns: 'navigation' });
     }
     document.title = page ? `${page} · Nasaq UI` : 'Nasaq UI';
-  }, [pathname]);
+  }, [pathname, language, t]);
 
   return null;
 }
