@@ -1,6 +1,6 @@
 # Nasaq UI
 
-A React component system: accessible building blocks, a theme-first token set,
+A React component system: accessible building blocks,a theme-first token set,
 and a live playground that exports matching JSX, semantic CSS and Tailwind —
 without stylesheet drift.
 
