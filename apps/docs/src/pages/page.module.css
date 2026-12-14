@@ -44,9 +44,9 @@
 }
 
 .page {
-  max-width: 1180px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 56px 24px 96px;
+  padding: 48px 24px 80px;
 }
 
 .hero {
@@ -392,7 +392,7 @@
 
 .notes li {
   position: relative;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   font-size: var(--text-14);
   line-height: 1.6;
   color: var(--ui-ink-2);
@@ -401,7 +401,7 @@
 .notes li::before {
   content: '';
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 9px;
   width: 7px;
   height: 7px;
@@ -466,7 +466,12 @@
 
 .pagerLink[data-next] {
   justify-content: flex-end;
-  text-align: right;
+  text-align: end;
+}
+
+:global([dir='rtl']) .back svg,
+:global([dir='rtl']) .pagerLink svg {
+  transform: scaleX(-1);
 }
 
 .pagerLink:hover {
@@ -498,7 +503,7 @@
 
 .tokenTable th,
 .tokenTable td {
-  text-align: left;
+  text-align: start;
   padding: 10px 12px;
   border-bottom: 1px solid var(--ui-rule);
   vertical-align: middle;
@@ -526,7 +531,7 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   border: 1px solid var(--ui-rule);
   border-radius: 4px;
   vertical-align: middle;
@@ -544,5 +549,27 @@
 
   .twoCol {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 32px 16px 64px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .previewMount {
+    padding: 16px;
+  }
+
+  .pager {
+    gap: 8px;
+  }
+
+  .pagerLink {
+    padding: 10px;
   }
 }

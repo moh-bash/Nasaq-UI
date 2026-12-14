@@ -10,7 +10,7 @@
 
 .table th {
   padding: 8px 12px;
-  text-align: left;
+  text-align: start;
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -24,6 +24,7 @@
   vertical-align: top;
   border-bottom: 1px solid var(--ui-rule);
   color: var(--ui-ink-2);
+  overflow-wrap: anywhere;
 }
 
 .table tbody tr:last-child td {

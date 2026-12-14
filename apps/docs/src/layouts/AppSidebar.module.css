@@ -4,7 +4,6 @@
   height: 100%;
   width: 100%;
   background: var(--ui-paper);
-  border-inline-end: 1px solid color-mix(in srgb, var(--ui-ink) 8%, transparent);
 }
 
 .rail {
@@ -322,6 +321,10 @@
   transform: rotate(-90deg);
 }
 
+:global([dir='rtl']) .categoryChevron {
+  transform: rotate(90deg);
+}
+
 .categoryChevron[data-open='true'] {
   transform: rotate(0deg);
 }
@@ -481,6 +484,10 @@
 
 .railFoot {
   padding-block: 6px;
+}
+
+:global([dir='rtl']) .collapseBtn svg {
+  transform: scaleX(-1);
 }
 
 @media (prefers-reduced-motion: reduce) {

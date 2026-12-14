@@ -102,7 +102,7 @@ export default function SiteHeader() {
           href={GITHUB_URL}
           target="_blank"
           rel="noreferrer"
-          className={styles.iconButton}
+          className={`${styles.iconButton} ${styles.github}`}
           aria-label={t('github', { ns: 'common' })}
           title="GitHub"
         >

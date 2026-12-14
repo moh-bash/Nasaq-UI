@@ -62,7 +62,7 @@
 .menu {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 40;
   width: 292px;
   margin: 0;
@@ -83,7 +83,7 @@
   border: 0;
   border-radius: 3px;
   background: none;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

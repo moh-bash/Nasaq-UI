@@ -5,7 +5,7 @@
   height: 100%;
   min-height: 0;
   background: var(--ui-panel);
-  border-left: 1px solid var(--ui-rule);
+  border-inline-start: 1px solid var(--ui-rule);
 }
 
 .head {
@@ -155,11 +155,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 4px 10px 12px;
+  padding-block: 10px;
+  padding-inline: 12px 4px;
   border: 0;
   background: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .sectionToggle:hover {
@@ -167,7 +168,7 @@
 }
 
 .resetBtn {
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 
 .sectionTitle {
@@ -198,6 +199,10 @@
 
 .chevron[data-open='true'] {
   transform: rotate(90deg);
+}
+
+:global([dir='rtl']) .chevron:not([data-open='true']) {
+  transform: rotate(180deg);
 }
 
 .resetBtn {
