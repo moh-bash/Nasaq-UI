@@ -9,7 +9,7 @@
 
 .inspectorSlot {
   flex: none;
-  width: 340px;
+  width: clamp(280px, 26vw, 340px);
   overflow: hidden;
   transition: width 180ms ease;
 }
@@ -34,15 +34,20 @@
 @media (max-width: 1080px) {
   .inspectorSlot {
     position: fixed;
-    top: 0;
+    top: var(--shell-header-height, 56px);
     bottom: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 300px;
     max-width: 86vw;
     z-index: 70;
-    transform: translateX(101%);
+    --inspector-offset: 101%;
+    transform: translateX(var(--inspector-offset));
     transition: transform 200ms ease;
     box-shadow: var(--shadow-pop);
+  }
+
+  :global([dir='rtl']) .inspectorSlot {
+    --inspector-offset: -101%;
   }
 
   .studio[data-inspector='closed'] .inspectorSlot {
@@ -57,7 +62,7 @@
   .backdrop {
     display: block;
     position: fixed;
-    inset: 0;
+    inset: var(--shell-header-height, 56px) 0 0;
     z-index: 60;
     border: 0;
     padding: 0;

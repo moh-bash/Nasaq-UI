@@ -206,7 +206,11 @@
 
 .pagerLink[data-next] {
   justify-content: flex-end;
-  text-align: right;
+  text-align: end;
+}
+
+:global([dir='rtl']) .pagerLink svg {
+  transform: scaleX(-1);
 }
 
 .pagerLink:hover {

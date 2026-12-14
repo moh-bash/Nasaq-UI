@@ -195,6 +195,41 @@
   }
 }
 
+@media (max-width: 360px) {
+  .header {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brandMark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .name {
+    font-size: 0.88rem;
+  }
+
+  .iconButton {
+    min-width: 28px;
+    height: 28px;
+    padding-inline: 4px;
+  }
+
+  .searchTrigger {
+    width: 28px;
+    height: 28px;
+  }
+
+  .github {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .searchTrigger,
   .iconButton {

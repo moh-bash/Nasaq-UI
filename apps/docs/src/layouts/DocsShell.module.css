@@ -57,10 +57,15 @@
     width: 300px;
     max-width: 86vw;
     z-index: 70;
-    transform: translateX(-101%);
+    --drawer-offset: -101%;
+    transform: translateX(var(--drawer-offset));
     transition: transform 200ms ease;
     box-shadow: var(--shadow-pop);
     background: var(--ui-paper);
+  }
+
+  :global([dir='rtl']) .sidebar {
+    --drawer-offset: 101%;
   }
 
   .sidebar[data-mobile='open'] {
@@ -81,14 +86,6 @@
     background: color-mix(in srgb, var(--ui-ink) 30%, transparent);
     cursor: pointer;
   }
-}
-
-:global([dir='rtl']) .sidebar {
-  transform: translateX(101%);
-}
-
-:global([dir='rtl']) .sidebar[data-mobile='open'] {
-  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -59,11 +59,12 @@
 
 .select {
   height: 30px;
-  padding-right: 26px;
+  padding-inline-end: 26px;
   appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--ui-ink-2) 50%),
     linear-gradient(135deg, var(--ui-ink-2) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 13px, calc(100% - 10px) 13px;
+  background-position: var(--select-arrow-position-1, calc(100% - 15px)) 13px,
+    var(--select-arrow-position-2, calc(100% - 10px)) 13px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
@@ -166,7 +167,7 @@
 .numberInput {
   width: 66px;
   height: 30px;
-  text-align: right;
+  text-align: end;
   background: var(--ui-panel);
   border: 1px solid var(--ui-rule);
   border-radius: var(--radius-md);
@@ -214,7 +215,7 @@
 .switchThumb {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 13px;
   height: 13px;
   border-radius: 2px;
@@ -228,7 +229,16 @@
 }
 
 .switch[aria-checked='true'] .switchThumb {
-  transform: translateX(13px);
+  transform: translateX(var(--switch-checked-offset, 13px));
+}
+
+:global([dir='rtl']) .select {
+  --select-arrow-position-1: 15px;
+  --select-arrow-position-2: 10px;
+}
+
+:global([dir='rtl']) .switch[aria-checked='true'] .switchThumb {
+  --switch-checked-offset: -13px;
 }
 
 .switch:focus-visible .switchTrack {
