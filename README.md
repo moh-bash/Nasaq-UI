@@ -31,10 +31,20 @@ export default function App() {
 
 ## Developing this repo
 
+Use Node.js 24.x.
+
 ```bash
 npm install      # hoists all workspaces
 npm run dev      # the docs site + playground at http://localhost:5173
 ```
+
+## Deploying the docs site
+
+Vercel should use the repository root as its Root Directory and `npm run build`
+as its Build Command. The root build preserves both workspace builds; Vercel
+deploys the docs application from `apps/docs/dist` (configured in `vercel.json`).
+Set the Vercel Project's Node.js Version to 24.x to match the root package
+engine.
 
 | Script | Purpose |
 | --- | --- |
