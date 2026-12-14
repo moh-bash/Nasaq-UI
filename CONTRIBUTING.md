@@ -129,8 +129,13 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets).
    Playwright.
 3. Merge to `main`. The release workflow opens a “version packages” pull
    request.
-4. Merge that pull request. The workflow publishes `nasaq` to npm with
-   provenance using `NPM_CONFIG_PROVENANCE`.
+4. Before the first publish, add an npm publishing token as the repository
+   `NPM_TOKEN` Actions secret. npm trusted publishing can only be configured
+   after the package exists. Merge the version pull request; the workflow uses
+   the token only for that initial publish and uses OIDC for later releases.
+   Configure the `nasaq` package's npm trusted publisher for
+   `.github/workflows/release.yml` after the initial publish. Releases include
+   provenance through `NPM_CONFIG_PROVENANCE`.
 5. When the token set changes, bump `THEME_VERSION` and include migration notes
    in the changeset. Theme state is persisted, so a version bump must be paired
    with a store migration.
