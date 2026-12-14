@@ -7,15 +7,15 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 // Resolve the released package to its source during development and tests so
 // the docs always exercise the real implementation without a pre-build.
-const nasaq = resolve(root, '../../packages/react/src');
+const librarySource = resolve(root, '../../packages/react/src');
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: 'nasaq/styles.css', replacement: resolve(nasaq, 'styles/index.css') },
-      { find: 'nasaq', replacement: resolve(nasaq, 'index.ts') },
+      { find: 'nasaq-react/styles.css', replacement: resolve(librarySource, 'styles/index.css') },
+      { find: 'nasaq-react', replacement: resolve(librarySource, 'index.ts') },
     ],
   },
   test: {

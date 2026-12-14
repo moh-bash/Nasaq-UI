@@ -8,7 +8,7 @@ import { generateTailwindThemeCSS } from '../generators/tailwind/generateThemeCS
 import { defaultAccordionConfig } from '../config/accordionDefaults.js';
 import { defaultButtonConfig, validateButtonConfig } from '../config/buttonDefaults.js';
 import { validateConfig } from '../utils/validateConfig.js';
-import { resolveTheme } from 'nasaq';
+import { resolveTheme } from 'nasaq-react';
 
 const lightTheme = resolveTheme({ mode: 'light', overrides: {} });
 const accordion = validateConfig(defaultAccordionConfig);

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, devtools, persist, subscribeWithSelector } from 'zustand/middleware';
-import { defaultTheme, resolveTheme } from 'nasaq';
+import { defaultTheme, resolveTheme } from 'nasaq-react';
 import { safeStorage } from './safeStorage.js';
 
 /*

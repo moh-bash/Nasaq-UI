@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveTheme } from 'nasaq';
+import { resolveTheme } from 'nasaq-react';
 import { generateButtonCSS } from '../generators/css/generateButtonCSS.js';
 import { generateAccordionCSS } from '../generators/css/generateAccordionCSS.js';
 import { generateTabsCSS } from '../generators/css/generateTabsCSS.js';

@@ -3,7 +3,7 @@
 Thanks for contributing! This repo is an npm-workspaces monorepo with two
 packages:
 
-- `packages/react` — the `nasaq` library that ships to npm.
+- `packages/react` — the `nasaq-react` library that ships to npm.
 - `apps/docs` — the private documentation site and playground.
 
 ## Setup
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Node 22 or newer is required at the repo root (Vite 8 / Vitest 5). The
+Node 24 is required at the repo root (Vite 8 / Vitest 5). The
 published package keeps a permissive `>=18` engine range.
 
 ## Layout rules
@@ -73,7 +73,7 @@ When you add a variable:
 
 ### Generated output
 
-Generated CSS starts with `@import 'nasaq/styles.css';` and then one
+Generated CSS starts with `@import 'nasaq-react/styles.css';` and then one
 `@layer nasaq` block containing only variable overrides and conditional
 structural rules. Do not re-type the library structure with string pushes.
 Tailwind output uses the same variable map in an inline root `style` object and
@@ -119,7 +119,7 @@ CI can reuse them. If a change intentionally alters visuals, run
 `npm run e2e:update`, inspect every changed image, and commit the baselines with
 the code. Do not update baselines to hide an unintended regression.
 
-## Releasing `nasaq`
+## Releasing `nasaq-react`
 
 Releases are driven by [Changesets](https://github.com/changesets/changesets).
 
@@ -129,13 +129,11 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets).
    Playwright.
 3. Merge to `main`. The release workflow opens a “version packages” pull
    request.
-4. Before the first publish, add an npm publishing token as the repository
-   `NPM_TOKEN` Actions secret. npm trusted publishing can only be configured
-   after the package exists. Merge the version pull request; the workflow uses
-   the token only for that initial publish and uses OIDC for later releases.
-   Configure the `nasaq` package's npm trusted publisher for
-   `.github/workflows/release.yml` after the initial publish. Releases include
-   provenance through `NPM_CONFIG_PROVENANCE`.
+4. Configure npm Trusted Publishing for the `nasaq-react` package before
+   publishing: select the GitHub repository `moh-bash/Nasaq-UI` and workflow
+   `.github/workflows/release.yml`. The release workflow uses OIDC, so no
+   `NPM_TOKEN` or `NODE_AUTH_TOKEN` Actions secret is needed. npm generates
+   provenance automatically for trusted publishes.
 5. When the token set changes, bump `THEME_VERSION` and include migration notes
    in the changeset. Theme state is persisted, so a version bump must be paired
    with a store migration.

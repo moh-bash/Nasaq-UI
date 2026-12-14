@@ -1,4 +1,4 @@
-import { Tabs } from 'nasaq';
+import { Tabs } from 'nasaq-react';
 
 export default function TabsPreview({ config }) {
   return (

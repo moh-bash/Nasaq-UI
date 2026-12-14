@@ -3,7 +3,7 @@
 
   Each Playground control writes exactly one documented --nq-<component>-*
   variable. The generated stylesheet is therefore a short override block on top
-  of `nasaq/styles.css`; the Tailwind export uses the same map in its inline
+  of `nasaq-react/styles.css`; the Tailwind export uses the same map in its inline
   style object. This module is the single source of the mapping described in
   the README and on the Theming page.
 */

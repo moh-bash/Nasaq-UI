@@ -10,7 +10,7 @@
   marketing pages can show the roadmap.
 */
 
-import { COMPONENT_PROPS } from 'nasaq';
+import { COMPONENT_PROPS } from 'nasaq-react';
 import accordionSource from '../../../../packages/react/src/components/Accordion/Accordion.tsx?raw';
 import buttonSource from '../../../../packages/react/src/components/Button/Button.tsx?raw';
 import tabsSource from '../../../../packages/react/src/components/Tabs/Tabs.tsx?raw';

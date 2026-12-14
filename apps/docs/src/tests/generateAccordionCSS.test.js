@@ -8,7 +8,7 @@ import { defaultAccordionConfig } from '../config/accordionDefaults.js';
 import { defaultButtonConfig, validateButtonConfig } from '../config/buttonDefaults.js';
 import { defaultTabsConfig, validateTabsConfig } from '../config/tabsDefaults.js';
 import { validateConfig } from '../utils/validateConfig.js';
-import { resolveTheme } from 'nasaq';
+import { resolveTheme } from 'nasaq-react';
 
 const baseConfig = validateConfig(defaultAccordionConfig);
 const lightTheme = resolveTheme({ mode: 'light', overrides: {} });
@@ -57,7 +57,7 @@ describe('generated CSS is a variable override layer', () => {
       generateAccordionCSS(baseConfig, lightTheme),
       generateTabsCSS(validateTabsConfig(defaultTabsConfig), lightTheme),
     ]) {
-      expect(css).toContain("@import 'nasaq/styles.css';");
+      expect(css).toContain("@import 'nasaq-react/styles.css';");
       expect(css).not.toContain('display: flex');
     }
   });

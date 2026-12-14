@@ -1,4 +1,4 @@
-# nasaq
+# nasaq-react
 
 ## 0.2.1
 
@@ -14,7 +14,7 @@
   
   - Every component rule now reads documented `--nq-*` variables with token
     fallbacks. Generated CSS exports a short variable-override block that imports
-    `nasaq/styles.css` for structure; the Tailwind exports use the same mapping.
+    `nasaq-react/styles.css` for structure; the Tailwind exports use the same mapping.
   - Add `on-primary`, `on-secondary` and `on-danger` AA-contrast tokens. Theme
     state moves to version 3: replace the temporary `on-solid` key with the three
     role-specific tokens.
@@ -38,6 +38,6 @@
 - Theme state version is now `3`. The temporary `on-solid` override key was
   replaced by `on-primary`, `on-secondary` and `on-danger`; persisted theme
   state is migrated automatically by the docs app.
-- Generated CSS now imports `nasaq/styles.css` and contains variable overrides
+- Generated CSS now imports `nasaq-react/styles.css` and contains variable overrides
   only. Consumers that expected a fully re-typed component stylesheet should
   keep the import or copy the library stylesheet alongside the override block.

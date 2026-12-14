@@ -3,7 +3,7 @@
 
   Components render unstyled until you import the stylesheet once:
 
-    import 'nasaq/styles.css';
+    import 'nasaq-react/styles.css';
 
   The theme module exports the token metadata and the light/dark default
   palettes so apps can generate their own --color-* token blocks.

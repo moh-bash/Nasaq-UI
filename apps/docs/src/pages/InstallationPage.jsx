@@ -6,15 +6,15 @@ import { paths } from '../routes.js';
 import styles from './page.module.css';
 
 const PACKAGE_MANAGERS = [
-  { id: 'npm', label: 'npm', command: 'npm install nasaq' },
-  { id: 'pnpm', label: 'pnpm', command: 'pnpm add nasaq' },
-  { id: 'yarn', label: 'yarn', command: 'yarn add nasaq' },
-  { id: 'bun', label: 'bun', command: 'bun add nasaq' },
+  { id: 'npm', label: 'npm', command: 'npm install nasaq-react' },
+  { id: 'pnpm', label: 'pnpm', command: 'pnpm add nasaq-react' },
+  { id: 'yarn', label: 'yarn', command: 'yarn add nasaq-react' },
+  { id: 'bun', label: 'bun', command: 'bun add nasaq-react' },
 ];
 
 const ENTRY_CODE = `import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import 'nasaq/styles.css';
+import 'nasaq-react/styles.css';
 import App from './App';
 
 createRoot(document.getElementById('root')).render(
@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );`;
 
-const USAGE_CODE = `import { Button } from 'nasaq';
+const USAGE_CODE = `import { Button } from 'nasaq-react';
 
 export default function Demo() {
   return (

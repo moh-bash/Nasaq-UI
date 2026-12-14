@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
-import { THEME_TOKENS } from 'nasaq';
+import { THEME_TOKENS } from 'nasaq-react';
 import { generateThemeCSS, generateTailwindThemeCSS } from '../generators/index.js';
 import { useStylingMode } from '../hooks/useStylingMode.js';
 import { useClipboard } from '../hooks/useClipboard.js';

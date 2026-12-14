@@ -3,8 +3,8 @@
 
   Import once, after the app's global styles:
 
-    import { Button } from 'nasaq';
-    import 'nasaq/styles.css';
+    import { Button } from 'nasaq-react';
+    import 'nasaq-react/styles.css';
 
   Tokens are declared as --color-* custom properties on :root. Override any of
   them on :root (or on [data-theme-mode='dark']) to re-theme the whole kit.

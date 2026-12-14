@@ -10,7 +10,7 @@ import {
 /*
   generateAccordionCSS(config, theme) -> Accordion.css source string.
 
-  Structural rules are imported from nasaq/styles.css; this file emits only the
+  Structural rules are imported from nasaq-react/styles.css; this file emits only the
   documented --nq-acc-* overrides (plus the few conditional rules that cannot be
   expressed as variables, such as padding ownership and icon rotation).
 */
@@ -31,7 +31,7 @@ export function generateAccordionCSS(config, theme = {}) {
   } else if (inherited.length) {
     lines.push('   Colours reference the --color-* theme variables, with fallbacks.');
   }
-  lines.push('*/', '', "@import 'nasaq/styles.css';", '', '@layer nasaq {');
+  lines.push('*/', '', "@import 'nasaq-react/styles.css';", '', '@layer nasaq {');
   lines.push(renderVariableRule(`.${NQ.acc}`, accordionVariables(config, theme)));
 
   const conditional = renderRules(accordionConditionalRules(config));

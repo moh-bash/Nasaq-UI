@@ -17,7 +17,7 @@ describe('nq prefix regression', () => {
       if (line.trim().startsWith('@')) continue;
       if (line.trim().startsWith('/*')) continue;
       if (line.trim().startsWith('*')) continue;
-      if (line.includes("import 'nasaq/styles.css'")) continue;
+      if (line.includes("import 'nasaq-react/styles.css'")) continue;
       if (line.match(/\.[a-zA-Z][a-zA-Z0-9_-]*/)) {
         const matches = line.matchAll(/\.[a-zA-Z][a-zA-Z0-9_-]*/g);
         for (const m of matches) {

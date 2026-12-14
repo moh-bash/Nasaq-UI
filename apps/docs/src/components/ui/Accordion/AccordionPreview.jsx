@@ -1,4 +1,4 @@
-import { Accordion } from 'nasaq';
+import { Accordion } from 'nasaq-react';
 
 /* Maps an Accordion configuration to the reusable component's props, so the
    live preview always exercises the real, exported component. */

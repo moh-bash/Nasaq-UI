@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
-import { Button, Accordion, Tabs, resolveTheme } from 'nasaq';
+import { Button, Accordion, Tabs, resolveTheme } from 'nasaq-react';
 import { generateButtonCSS } from '../generators/css/generateButtonCSS.js';
 import { generateAccordionCSS } from '../generators/css/generateAccordionCSS.js';
 import { generateTabsCSS } from '../generators/css/generateTabsCSS.js';

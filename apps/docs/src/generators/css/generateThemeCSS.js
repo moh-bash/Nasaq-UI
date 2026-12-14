@@ -1,4 +1,4 @@
-import { TOKEN_KEYS } from 'nasaq';
+import { TOKEN_KEYS } from 'nasaq-react';
 
 /* generateThemeCSS(theme) -> a :root block that defines every --color-* token
    with its resolved value. Drop this at the top of a global stylesheet, or let

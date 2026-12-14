@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { defaultTheme, resolveTheme } from 'nasaq';
+import { defaultTheme, resolveTheme } from 'nasaq-react';
 import { useThemeStore } from '../stores/themeStore.js';
 import { useMediaQuery } from './useMediaQuery.js';
 

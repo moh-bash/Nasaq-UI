@@ -1,4 +1,4 @@
-import { TOKEN_KEYS } from 'nasaq';
+import { TOKEN_KEYS } from 'nasaq-react';
 
 /*
   generateTailwindThemeCSS(theme) -> a Tailwind v4 theme stylesheet.

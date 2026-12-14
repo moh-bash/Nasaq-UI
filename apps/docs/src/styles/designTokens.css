@@ -1,7 +1,7 @@
 /*
   Global design tokens for the docs chrome.
   --ui-*    : app chrome (owned by this file, never edited by the theme editor)
-  --color-* : library theme tokens (owned by nasaq/styles.css)
+  --color-* : library theme tokens (owned by nasaq-react/styles.css)
 
   The library tokens are imported before this file; the Theme panel edits them
   inline on #root via --color-* overrides.

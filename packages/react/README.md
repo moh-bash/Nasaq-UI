@@ -1,9 +1,9 @@
-# nasaq
+# nasaq-react
 
 A tightened React component kit: accessible **Accordion**, **Button** and **Tabs** with a theme-first `--color-*` token system.
 
 ```
-npm install nasaq react
+npm install nasaq-react
 ```
 
 ## Usage
@@ -11,8 +11,8 @@ npm install nasaq react
 Import the components you need and the stylesheet **once**:
 
 ```jsx
-import { Button, Accordion, Tabs } from 'nasaq';
-import 'nasaq/styles.css';
+import { Button, Accordion, Tabs } from 'nasaq-react';
+import 'nasaq-react/styles.css';
 
 <Button variant="primary" size="lg" onClick={handleSubmit}>
   Create project
@@ -28,7 +28,7 @@ import 'nasaq/styles.css';
 />
 ```
 
-Components render unstyled until `nasaq/styles.css` is imported. All three are dependency-free and follow the WAI-ARIA authoring patterns.
+Components render unstyled until `nasaq-react/styles.css` is imported. All three are dependency-free and follow the WAI-ARIA authoring patterns.
 
 ## Theming
 
@@ -63,7 +63,7 @@ Override any token on `:root` to re-theme the whole kit — no provider needed:
 The theme model is exported as an API if you want to manage the palette in code:
 
 ```js
-import { themeDefaults, resolveTheme, THEME_TOKENS } from 'nasaq';
+import { themeDefaults, resolveTheme, THEME_TOKENS } from 'nasaq-react';
 
 const palette = resolveTheme({ mode: 'dark', overrides: { primary: '#7dd3fc' } });
 ```
@@ -72,7 +72,7 @@ const palette = resolveTheme({ mode: 'dark', overrides: { primary: '#7dd3fc' } }
 
 Every component reads its appearance from namespaced custom properties. The
 Playground writes the same variables, so exported CSS is a short override block
-on top of `nasaq/styles.css`.
+on top of `nasaq-react/styles.css`.
 
 ### Button
 

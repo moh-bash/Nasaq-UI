@@ -7,10 +7,10 @@ import { readyComponents } from '../registry/componentRegistry.js';
 import { paths } from '../routes.js';
 import styles from './page.module.css';
 
-const INSTALL_CODE = ['npm install nasaq', '', 'Then import the stylesheet once and the components you use:'].join('\n');
+const INSTALL_CODE = ['npm install nasaq-react', '', 'Then import the stylesheet once and the components you use:'].join('\n');
 
-const IMPORT_CODE = `import 'nasaq/styles.css';
-import { Button } from 'nasaq';
+const IMPORT_CODE = `import 'nasaq-react/styles.css';
+import { Button } from 'nasaq-react';
 
 export default function App() {
   return <Button>Save changes</Button>;

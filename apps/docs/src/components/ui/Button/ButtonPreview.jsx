@@ -1,4 +1,4 @@
-import { Button } from 'nasaq';
+import { Button } from 'nasaq-react';
 import ButtonIcon from './ButtonIcon.jsx';
 import { hasIcon } from '../../../config/buttonIcons.js';
 

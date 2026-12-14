@@ -19,7 +19,7 @@ const BASE = `
 
 const withoutImport = (css) =>
   typeof css === 'string'
-    ? css.replace(/@import\s+(?:url\()?['"]?nasaq\/styles\.css['"]?\)?;?/g, '')
+    ? css.replace(/@import\s+(?:url\()?['"]?nasaq-react\/styles\.css['"]?\)?;?/g, '')
     : '';
 
 export default function LivePreview({ css, className, style, children, background }) {
