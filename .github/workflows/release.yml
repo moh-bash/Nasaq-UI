@@ -55,7 +55,7 @@ jobs:
           esac
 
       - name: Verify npm token for initial publish
-        if: steps.npm-package.outputs.exists == 'false'
+        if: steps.npm-package.outputs.exists == 'false' && hashFiles('.changeset/*.md', '!.changeset/README.md') == ''
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
