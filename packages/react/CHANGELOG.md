@@ -1,5 +1,11 @@
 # nasaq
 
+## 0.2.1
+
+### Patch Changes
+
+- efd25f2: Improve Accordion typography at narrow mobile widths.
+
 ## 0.2.0
 
 ### Minor Changes
