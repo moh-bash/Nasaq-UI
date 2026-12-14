@@ -1,6 +1,6 @@
 {
   "name": "nasaq-react",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A tightened React component kit: accessible Accordion, Button and Tabs with a theme-first token system.",
   "type": "module",
   "main": "./dist/nasaq.cjs",

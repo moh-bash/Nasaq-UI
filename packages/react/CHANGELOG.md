@@ -1,5 +1,11 @@
 # nasaq-react
 
+## 0.2.2
+
+### Patch Changes
+
+- 1928fa4: Use `nasaq-react` as the published package name and update workspace imports and release configuration.
+
 ## 0.2.1
 
 ### Patch Changes
