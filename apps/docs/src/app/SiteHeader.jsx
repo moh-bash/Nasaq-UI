@@ -54,6 +54,14 @@ export default function SiteHeader({ inert = false }) {
         </span>
       </Link>
 
+      {!inDocs ? (
+        <nav className={styles.primaryNav} aria-label="Primary navigation">
+          <Link to="/docs">{t('documentation', { ns: 'navigation', defaultValue: 'Documentation' })}</Link>
+          <Link to="/docs/components">{t('components', { ns: 'navigation', defaultValue: 'Components' })}</Link>
+          <Link to="/docs/components/button/playground">{t('playground', { ns: 'navigation', defaultValue: 'Playground' })}</Link>
+        </nav>
+      ) : null}
+
       <div className={styles.actions}>
         {inDocs ? (
           <button

@@ -5,11 +5,36 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 56px;
-  padding-inline: 16px;
+  height: 64px;
+  padding-inline: clamp(12px, 3vw, 32px);
   border-bottom: 1px solid var(--ui-rule);
   background: color-mix(in srgb, var(--ui-panel) 92%, transparent);
   backdrop-filter: blur(12px);
+}
+
+.primaryNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: clamp(8px, 2vw, 28px);
+}
+
+.primaryNav a {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--ui-ink-2);
+  font-size: var(--text-13);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.primaryNav a:hover {
+  color: var(--ui-ink);
+  background: var(--ui-hover);
 }
 
 .brand {
@@ -168,6 +193,14 @@
   }
 
   .tagline {
+    display: none;
+  }
+
+  .primaryNav {
+    margin-inline-start: 4px;
+  }
+
+  .primaryNav a {
     display: none;
   }
 

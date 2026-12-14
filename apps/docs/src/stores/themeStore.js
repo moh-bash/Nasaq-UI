@@ -20,7 +20,7 @@ const TOKEN_RE = /^[a-z][a-z0-9-]*$/i;
 const MODES = ['light', 'dark', 'system'];
 
 export const initialThemeData = {
-  mode: 'system',
+  mode: 'dark',
   overrides: {},
 };
 
