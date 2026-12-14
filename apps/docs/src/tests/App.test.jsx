@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../app/App.jsx';
@@ -122,6 +122,60 @@ describe('App shell', () => {
     const buttonNode = within(sidebar()).getByRole('button', { name: 'Button' });
     await user.click(buttonNode);
     expect(window.location.pathname).toBe('/docs/components/button/playground');
+  });
+
+  it('resets the main docs scroller when navigating to another component', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/docs/components/accordion');
+    render(<App />);
+    const main = document.getElementById('main-content');
+    main.scrollTop = 480;
+
+    await user.click(within(sidebar()).getByRole('button', { name: 'Tabs' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tabs' })).toBeInTheDocument();
+    expect(main.scrollTop).toBe(0);
+  });
+
+  it('restores the prior main scroll position on browser back and forward', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/docs/components/accordion');
+    render(<App />);
+    const main = document.getElementById('main-content');
+    main.scrollTop = 480;
+
+    await user.click(within(sidebar()).getByRole('button', { name: 'Tabs' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tabs' })).toBeInTheDocument();
+
+    window.history.back();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Accordion' })).toBeInTheDocument();
+    expect(main.scrollTop).toBe(480);
+
+    window.history.forward();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tabs' })).toBeInTheDocument();
+    expect(main.scrollTop).toBe(0);
+  });
+
+  it('scrolls the main docs scroller to a direct hash target', async () => {
+    window.history.pushState({}, '', '/docs/components/accordion#usage');
+    const getBounds = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function getBounds() {
+        if (this.id === 'main-content') return { top: 0 };
+        if (this.id === 'usage') return { top: 420 };
+        return { top: 0 };
+      });
+
+    try {
+      render(<App />);
+      const main = document.getElementById('main-content');
+      await screen.findByRole('heading', { level: 1, name: 'Accordion' });
+
+      expect(main.scrollTop).toBeGreaterThan(0);
+      expect(main.scrollTop).toBeLessThanOrEqual(420);
+    } finally {
+      getBounds.mockRestore();
+    }
   });
 
   it('switches modes back to docs without losing the selected component', async () => {

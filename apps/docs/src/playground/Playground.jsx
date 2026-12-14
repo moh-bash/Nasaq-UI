@@ -10,6 +10,7 @@ import PreviewWorkspace from './PreviewWorkspace.jsx';
 import PropertiesPanel from './PropertiesPanel.jsx';
 import { useShellStore } from '../stores/shellStore.js';
 import { useComponentConfigStore } from '../stores/componentConfigStore.js';
+import { getFocusableElements, trapTabKey } from '../utils/modalFocus.js';
 import { buildShareUrl, clearShareHash, readShareFromLocation, writeShareHash } from '../utils/shareLink.js';
 import styles from './Studio.module.css';
 
@@ -54,6 +55,9 @@ export default function Playground({ component }) {
       return { message: 'That share link could not be applied.', canUndo: false };
     }
   });
+  const inspectorRef = useRef(null);
+  const inspectorTriggerRef = useRef(null);
+  const inspectorWasOpen = useRef(false);
   const previousShareRef = useRef(null);
   const shareApplied = useRef(false);
 
@@ -120,19 +124,46 @@ export default function Playground({ component }) {
 
   const isNarrow = useMediaQuery('(max-width: 1080px)');
   const inspectorOpen = inspectorPreference ?? !isNarrow;
+  const drawerOpen = inspectorOpen && isNarrow;
   const setPanelOpen = (open) => setInspectorOpen(open);
 
   useEffect(() => {
-    if (!isNarrow) return undefined;
+    if (!drawerOpen) {
+      if (inspectorWasOpen.current) {
+        inspectorWasOpen.current = false;
+        const trigger = inspectorTriggerRef.current;
+        inspectorTriggerRef.current = null;
+        trigger?.focus?.();
+      }
+      return undefined;
+    }
+
+    if (!inspectorWasOpen.current) {
+      inspectorWasOpen.current = true;
+      const active = document.activeElement;
+      inspectorTriggerRef.current =
+        active && active !== document.body
+          ? active
+          : document.querySelector('[aria-controls="properties-inspector"]');
+    }
+
+    const id = requestAnimationFrame(() => {
+      getFocusableElements(inspectorRef.current)[0]?.focus();
+    });
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         setInspectorOpen(false);
         closeMobileDrawer();
+        return;
       }
+      trapTabKey(event, inspectorRef.current);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeMobileDrawer, isNarrow, setInspectorOpen]);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [closeMobileDrawer, drawerOpen, setInspectorOpen]);
 
   const previewCss = useMemo(() => {
     const output = component.generators.css(config, resolved);
@@ -144,7 +175,6 @@ export default function Playground({ component }) {
     [component, config, resolved, stylingMode],
   );
 
-  const drawerOpen = inspectorOpen && isNarrow;
   const closeDrawers = () => {
     setInspectorOpen(false);
     closeMobileDrawer();
@@ -155,7 +185,7 @@ export default function Playground({ component }) {
       className={styles.studio}
       data-inspector={inspectorOpen ? 'open' : 'closed'}
     >
-      <div className={styles.main}>
+      <div className={styles.main} inert={drawerOpen ? true : undefined}>
         <PreviewWorkspace
           component={component}
           config={config}
@@ -180,10 +210,15 @@ export default function Playground({ component }) {
         />
       </div>
 
-      <div className={styles.inspectorSlot} inert={isNarrow && !inspectorOpen ? true : undefined}>
+      <div
+        ref={inspectorRef}
+        className={styles.inspectorSlot}
+        inert={isNarrow && !inspectorOpen ? true : undefined}
+      >
         <PropertiesPanel
           component={component}
           config={config}
+          modal={drawerOpen}
           onChange={updateConfig}
           onItemsChange={(items) => updateSection('content', { items })}
           onResetSection={handleResetSection}

@@ -26,6 +26,7 @@ import AppShortcuts from '../components/AppShortcuts.jsx';
 import { useShellStore } from '../stores/shellStore.js';
 import { getComponent, getReadyComponent, readyComponents } from '../registry/componentRegistry.js';
 import { paths, routePatterns } from '../routes.js';
+import ScrollManager from './ScrollManager.jsx';
 import styles from './App.module.css';
 import '../i18n/index.js';
 
@@ -85,6 +86,7 @@ function ThemedApp() {
   const commandOpen = useShellStore((state) => state.commandOpen);
   return (
     <div className={styles.root} data-theme-mode={resolvedMode} style={overridesStyle}>
+      <ScrollManager />
       <RouteTitle />
       <AppShortcuts />
       <ErrorBoundary label="This page failed to render.">

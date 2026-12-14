@@ -45,6 +45,13 @@ function collectConsoleErrors(page) {
 async function assertStyledPreview(page, selector, { expectPadding }) {
   const preview = page.locator('[data-live-preview]').first();
   await expect(preview).toBeVisible();
+  const bounds = await preview.boundingBox();
+  expect(bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
+  const pageWidth = await page.evaluate(() => ({
+    client: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  expect(pageWidth.scroll).toBeLessThanOrEqual(pageWidth.client);
   const target = preview.locator(selector).first();
   await expect(target).toBeVisible();
 

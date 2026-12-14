@@ -20,7 +20,7 @@ function GitHubMark({ size = 16 }) {
   );
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ inert = false }) {
   const { t, i18n } = useTranslation();
   const { resolvedMode, setMode } = useTheme();
   const shell = useShell();
@@ -30,7 +30,7 @@ export default function SiteHeader() {
   const setLanguage = (language) => i18n.changeLanguage(language);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} inert={inert || undefined}>
       {inDocs && isNarrow ? (
         <button
           type="button"

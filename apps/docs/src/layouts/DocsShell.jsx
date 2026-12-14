@@ -4,6 +4,8 @@ import SiteHeader from '../app/SiteHeader.jsx';
 import SkipLink from '../components/SkipLink.jsx';
 import AppSidebar from './AppSidebar.jsx';
 import { useShell } from './useShell.js';
+import { trapTabKey } from '../utils/modalFocus.js';
+import { useShellStore } from '../stores/shellStore.js';
 import styles from './DocsShell.module.css';
 
 const SEARCH_SELECTOR = '[data-sidebar-search]';
@@ -14,6 +16,9 @@ const SEARCH_SELECTOR = '[data-sidebar-search]';
 */
 export default function DocsShell() {
   const { collapsed, mobileOpen, closeMobileDrawer, isNarrow, view } = useShell();
+  const inspectorOpen = useShellStore((state) => state.inspectorOpen);
+  const inspectorModalOpen = view === 'playground' && isNarrow && inspectorOpen === true;
+  const drawerRef = useRef(null);
   const triggerRef = useRef(null);
   const wasOpen = useRef(false);
 
@@ -44,7 +49,9 @@ export default function DocsShell() {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         closeMobileDrawer();
+        return;
       }
+      trapTabKey(event, drawerRef.current);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -53,10 +60,13 @@ export default function DocsShell() {
   return (
     <div className={styles.shell} data-view={view}>
       <SkipLink />
-      <SiteHeader />
+      <SiteHeader inert={isNarrow && (mobileOpen || inspectorModalOpen)} />
       <div className={styles.body}>
         <aside
+          ref={drawerRef}
           className={styles.sidebar}
+          role={isNarrow && mobileOpen ? 'dialog' : undefined}
+          aria-modal={isNarrow && mobileOpen ? 'true' : undefined}
           aria-label="Sidebar"
           data-collapsed={collapsed ? 'true' : 'false'}
           data-mobile={mobileOpen ? 'open' : 'closed'}
@@ -64,7 +74,12 @@ export default function DocsShell() {
         >
           <AppSidebar />
         </aside>
-        <main className={styles.main} id="main-content">
+        <main
+          className={styles.main}
+          id="main-content"
+          data-scroll-restoration
+          inert={isNarrow && mobileOpen ? true : undefined}
+        >
           <Outlet />
         </main>
       </div>

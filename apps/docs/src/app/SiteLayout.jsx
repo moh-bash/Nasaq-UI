@@ -9,7 +9,7 @@ export default function SiteLayout() {
       <SkipLink />
       <SiteHeader />
       <div className={styles.content}>
-        <main className={styles.scroll} id="main-content">
+        <main className={styles.scroll} id="main-content" data-scroll-restoration>
           <Outlet />
         </main>
       </div>

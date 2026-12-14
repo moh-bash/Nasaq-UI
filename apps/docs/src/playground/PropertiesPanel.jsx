@@ -197,7 +197,7 @@ function CollapsibleSection({ section, config, open, onToggle, onReset, modified
   );
 }
 
-export default function PropertiesPanel({ component, config, onChange, onItemsChange, onResetSection }) {
+export default function PropertiesPanel({ component, config, onChange, onItemsChange, onResetSection, modal = false }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState('component');
   const [query, setQuery] = useState('');
@@ -244,6 +244,8 @@ export default function PropertiesPanel({ component, config, onChange, onItemsCh
       className={styles.panel}
       id="properties-inspector"
       aria-label={t('propertiesInspector', { ns: 'playground' })}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal ? 'true' : undefined}
     >
       <div className={styles.head}>
         <div className={styles.tabs} role="tablist" aria-label={t('inspectorMode', { ns: 'playground' })}>
